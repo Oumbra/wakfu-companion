@@ -11,6 +11,7 @@ const SERVER_PART: AccountExportServerPart = {
     displayName: 'A',
     createdAt: '2026-08-01T00:00:00.000Z',
     lastSeenAt: '2026-09-20T17:00:00.000Z',
+    historyImported: false,
   },
   identities: [
     {

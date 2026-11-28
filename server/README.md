@@ -706,7 +706,8 @@ testé : `server/http/{body,api-guards,host-guard}.ts`, `server/history/guards.t
 - **Limite de débit par compte** (`enforceUserRateLimit`, même table `auth_rate_limits` et même
   fenêtre de 10 min que les routes d'authentification — obligatoire, voir la doc du fichier) :
   `POST history/*` 600 / 10 min (compartiment `history:write:user:<id>`, les quatre types
-  confondus), `GET history/stats` 120 / 10 min, `PATCH`/`PUT settings` 600 / 10 min. Calibrés
+  confondus), `GET history/stats` 120 / 10 min, `POST history/imported` 30 / 10 min,
+  `PATCH`/`PUT settings` 600 / 10 min. Calibrés
   sur la cadence réelle des clients (file d'historique : debounce 2 s, lots de 50 ; configuration :
   debounce 1,5 s). 429 + `Retry-After` au-delà : la file d'historique le traite comme réessayable
   (délai croissant 15 s → 5 min, aucune perte), la configuration garde ses clés en attente.
@@ -1509,6 +1510,13 @@ NOTHING`) — ou ne se corrige pas.
   même principe que `server/settings/keys.ts`) distingue une récupération de kamas à l'Hôtel de
   vente (un gain) d'un achat classique (une dépense) : les deux partagent la même table et le même
   signe de `total_cost`.
+- `POST /api/v1/history/imported` — l'overlay confirme avoir récupéré **tout** l'historique en
+  ligne du compte (les quatre `GET` parcourus jusqu'au bout, sans erreur) avant de passer en 100 %
+  local. Corps ignoré (`{}`), session requise (`Authorization: Bearer <jeton natif>` pour
+  l'overlay, exempté de CSRF ; une session de navigateur doit envoyer `X-CSRF-Token`). Codes : 200
+  `{"ok":true}`, 401, 403 (CSRF), 429 (30 / 10 min par compte). Pose `users.history_imported`
+  (migration 0040), idempotent, jamais remis à false. **Contrat figé** : l'overlay l'appelle tel
+  quel. Voir « Comptes qui n'ont pas récupéré leur historique » plus bas.
 
 Validation dans `server/history/parse.ts` (pure, testée sans base —
 `parse.spec.ts`), déroulé commun des quatre `POST` dans `server/history/batch.ts`
@@ -1526,6 +1534,25 @@ l'epoch (1970) faisait refuser tout son lot, et l'overlay — qui traite tout 4x
 comme un échec et renvoie le même lot indéfiniment — bloquait sa file derrière.
 Clients : le site ne lit que le statut, l'overlay que `inserted` (journal) ; le
 champ `rejected` n'est lu par aucun d'eux à ce jour.
+
+### Comptes qui n'ont pas récupéré leur historique
+
+Avant l'arrêt du service (période d'import jusqu'en janvier 2027), `users.history_imported`
+indique quels comptes ont fini de récupérer leur historique dans l'overlay. Il ne sert **qu'à**
+prévenir par e-mail ceux qui ne l'ont pas fait (politique de confidentialité §1.2) ; il part avec
+le compte. Liste des comptes à contacter, à lancer sur la base de **production** en lecture seule
+(console SQL Neon, ou `psql "$DATABASE_URL"`) :
+
+```sql
+SELECT email, display_name, last_seen_at
+FROM users
+WHERE NOT history_imported
+ORDER BY last_seen_at DESC;
+```
+
+Un compte sans aucun historique en ligne n'a rien à récupérer : pour ne contacter que ceux qui ont
+quelque chose à perdre, ajouter par exemple
+`AND EXISTS (SELECT 1 FROM fights f WHERE f.user_id = users.id)`.
 
 ### Côté client
 

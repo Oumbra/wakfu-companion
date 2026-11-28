@@ -40,6 +40,8 @@ export interface MemoryAuthStore extends AuthStore {
   readonly users: Map<string, UserRecord>;
   /** Dernière activité par compte (`users.last_seen_at`), par `userId`. */
   readonly lastSeenAt: Map<string, Date>;
+  /** Comptes dont `users.history_imported` vaut true. */
+  readonly historyImported: Set<string>;
   readonly identities: Map<string, IdentityRecord>;
   readonly sessions: Map<string, SessionRecord>;
 }
@@ -48,6 +50,7 @@ export function createMemoryAuthStore(): MemoryAuthStore {
   const authorizations = new Map<string, StoredAuthorization>();
   const users = new Map<string, UserRecord>();
   const lastSeenAt = new Map<string, Date>();
+  const historyImported = new Set<string>();
   const identities = new Map<string, IdentityRecord>();
   const sessions = new Map<string, SessionRecord>();
   const rateLimits = new Map<string, number>();
@@ -61,6 +64,7 @@ export function createMemoryAuthStore(): MemoryAuthStore {
   const deleteUser = (userId: string) => {
     users.delete(userId);
     lastSeenAt.delete(userId);
+    historyImported.delete(userId);
     for (const [key, identity] of identities) {
       if (identity.userId === userId) identities.delete(key);
     }
@@ -76,6 +80,7 @@ export function createMemoryAuthStore(): MemoryAuthStore {
   return {
     users,
     lastSeenAt,
+    historyImported,
     identities,
     sessions,
 
@@ -156,6 +161,10 @@ export function createMemoryAuthStore(): MemoryAuthStore {
       if (patch.email !== undefined) user.email = patch.email;
       if (patch.displayName !== undefined) user.displayName = patch.displayName;
       if (patch.lastSeenAt !== undefined) lastSeenAt.set(userId, patch.lastSeenAt);
+    },
+
+    async markHistoryImported(userId) {
+      if (users.has(userId)) historyImported.add(userId);
     },
 
     async purgeInactiveUsers(before) {

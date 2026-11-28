@@ -148,6 +148,13 @@ export interface AuthStore {
   ): Promise<void>;
   deleteUser(userId: string): Promise<void>;
   /**
+   * Pose `users.history_imported` à true : l'overlay a fini de récupérer l'historique en ligne du
+   * compte (`POST /api/v1/history/imported`). Idempotent (un second appel ne change rien) ; sans
+   * effet si le compte n'existe plus. Le drapeau ne redescend jamais : il sert à savoir qui
+   * prévenir avant l'arrêt du service, pas à suivre chaque import.
+   */
+  markHistoryImported(userId: string): Promise<void>;
+  /**
    * **Efface** (en cascade : identités, sessions, configuration, historique)
    * les comptes dont `lastSeenAt` est antérieur à `before` — limitation de la
    * conservation (RGPD art. 5.1.e). Le délai est fixé par l'appelant

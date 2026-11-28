@@ -12,6 +12,8 @@ export interface AccountExportServerPart {
     displayName: string | null;
     createdAt: string;
     lastSeenAt: string;
+    /** L'overlay a confirmé avoir récupéré l'historique en ligne (`POST /history/imported`). */
+    historyImported: boolean;
   };
   identities: { provider: string; providerUid: string; email: string | null; linkedAt: string }[];
   sessions: {
