@@ -3,91 +3,55 @@ paths:
   - "src/app/**/*.component.{ts,html,css}"
   - "src/app/shared/**"
   - "src/styles.css"
-  - "src/app/app.{css,html}"
 ---
 
 # ui-conventions
 
-Portée : tout travail sur un composant Angular, une feuille de style ou le dossier `shared/` — composants réutilisables à connaître avant d'en écrire un nouveau, puis pièges CSS/Angular rencontrés sur ce projet. Toute modification visuelle se vérifie en navigateur (skill `verify-wakfu-companion`), jamais à la lecture du CSS seul.
+Portée : composants Angular, feuilles de style et dossier `shared/` du site de présentation de
+l'overlay. Toute modification visuelle se vérifie en navigateur (skill `verify-wakfu-companion`),
+jamais à la lecture du CSS seul.
 
-## Composants et conventions transverses (réutiliser, ne pas recréer)
+## Le site depuis le 2026-11-29
 
-- **Toujours un composant, jamais un bloc HTML+CSS+JS local recopié.** Dès qu'un morceau d'UI a un
-  comportement propre (état interne, gestion clavier, options de configuration) — même s'il ne
-  semble utilisé qu'à un seul endroit au départ — l'extraire en composant partagé (`shared/`)
-  plutôt que de le garder inline dans le template/CSS/TS du composant parent. Un composant partagé
-  se teste, se documente et évolue (nouvelles options/flags) indépendamment de son ou ses
-  appelants ; un bloc local complexifie le parent et finit tôt ou tard copié-collé ailleurs (cas
-  réel : `.kpi-target-stepper` était dupliqué à l'identique dans `tracker.component.html` ET
-  `tracker-strip.component.html`, plus 4 variantes proches ailleurs dans l'app — voir
-  `app-input-number` ci-dessous). Concevoir le composant pour la réutilisation dès le départ
-  (inputs/options plutôt que valeurs figées) plutôt que de le généraliser seulement au 2ᵉ appelant.
-- **Pas-à-pas numérique (`app-stepper`, `shared/stepper/`)** : `‹ label ›` générique — `[label]`
-  (texte déjà traduit/interpolé par l'appelant, ce composant ne connaît pas l'i18n), `[value]`,
-  `[min]`, `[max]`, `[step]` (pas de l'incrément, défaut 1), `[prevTooltip]`/`[nextTooltip]`
-  (optionnels), `(valueChange)` (déjà borné à `[min, max]`). Un seul tabstop (`role="spinbutton"`
-  sur le conteneur, boutons en `tabindex="-1"`) : `Tab` cible le composant comme un champ de
-  saisie, flèche gauche/droite pour reculer/avancer au clavier, en plus du clic sur les boutons.
-  Utilisé par `DamageViewSwitchComponent` pour le pas-à-pas de tour (‹ Tour N ›). Non éditable au
-  clavier (`label` est un texte affiché, pas une saisie) — voir `app-input-number` ci-dessous pour
-  un vrai champ numérique éditable.
-- **Champ numérique éditable (`app-input-number`, `shared/input-number/`)** : un vrai `<input
-  type="number">` (ciblable au `Tab`, chiffres tapables directement) entouré de boutons +/-
-  optionnels — `[value]` (valeur de départ/affichée, composant contrôlé, même principe que
-  `app-stepper`), `[min]`/`[max]` (optionnels, `null` = pas de borne), `[step]` (défaut 1),
-  `[showButtons]` (défaut `true` — `false` pour un champ compact sans place pour des boutons, ex.
-  tuile KPI repliée), `[prevTooltip]`/`[nextTooltip]`/`[fieldTooltip]`, `(valueChange)`. Les 4
-  flèches clavier pilotent la valeur (← et ↓ diminuent, → et ↑ augmentent — **pas** le déplacement
-  de curseur standard ni le stepper natif du navigateur), en plus du clic sur les boutons et de la
-  molette. Habillage visuel (tailles/couleurs, qui différaient légèrement selon l'appelant d'origine)
-  personnalisable via des variables CSS `--input-number-*` posées sur la balise `<app-input-number>`
-  depuis le CSS de l'appelant (héritées à travers `:host{display:contents}`, voir
-  `input-number.component.css` pour la liste complète et les valeurs par défaut) — jamais en
-  essayant d'atteindre `.input-number-field` depuis l'extérieur (encapsulation de vue, voir
-  `IconComponent.size`). A remplacé 6 implémentations quasi identiques dispersées dans l'app
-  (`.kpi-target-stepper` ×2, `.item-picker-qty-stepper`, `.kpi-card-value-input`,
-  `.kpi-countdown-current-input`, `.recipe-modal-qty-input`) et l'utilitaire `resolveNumericKeyAction`
-  qui les pilotait (supprimé, plus aucun appelant) — à réutiliser pour tout futur champ numérique
-  plutôt qu'un nouveau bloc dédié.
-- **Tooltips** : directive générique `TooltipDirective` (`[appTooltip]`, `shared/tooltip/tooltip.directive.ts`) — ne JAMAIS écrire un bloc CSS `::after` local dans un composant, ni utiliser `[title]`/`[attr.data-tooltip]` (ancien système CSS, retiré). Mettre le texte dans `[appTooltip]="'xxx' | t"` (statique) ou `[appTooltip]="expression()"` (texte dynamique/calculé, ex. `manualCloseTooltip()`) sur l'élément — quel que soit son type (bouton, span, label...). Rendu via `TooltipService`/`<app-tooltip />` (un seul exemplaire, rendu au niveau racine dans `app.html`, comme `ClassPickerService`) : le tooltip est un `position: fixed` calculé depuis `getBoundingClientRect()` au survol/focus, **jamais un descendant DOM de l'élément survolé**. Conséquence directe : totalement insensible à tout `overflow: hidden`/`auto` ancestral (conteneur à défilement horizontal ou vertical) ET à tout contexte d'empilement local (`z-index`, `position: sticky`) — la catégorie de bug qui justifiait cette migration (tooltip invisible/rogné dans un `.tool-panel`, une bande de scroll horizontal comme `app-tab-bar`, un rail replié...) ne peut plus se produire, quel que soit l'endroit où l'élément vit dans l'arbre DOM.
-  - `[tooltipPosition]` (défaut `'top'`, centré au-dessus) : `'top' | 'top-left' | 'top-right' | 'bottom' | 'bottom-left' | 'bottom-right' | 'left' | 'right'`.
-    - `bottom*` : en dessous au lieu d'au-dessus — réservé (1) aux éléments situés dans un header (`.app-header` principal ou `.profile-page-header`), qui n'ont pas de place au-dessus (bord haut de l'écran/de la vue) ; (2) au **premier élément (ou 1ère ligne) d'une liste/grille à défilement** dans un `.tool-panel`, par cohérence visuelle avec le reste de la liste (plus une nécessité de clipping depuis cette migration, mais toujours la bonne position pour ne pas coller le tooltip du 1er élément au bord haut du panneau).
-      - Liste à une colonne : `[tooltipPosition]="first ? 'bottom' : 'top'"` (ou `i === 0 ? ... : ...`) dans la boucle `@for` (voir `tracker.component.html`, `damage-meter.component.html`) — jamais figé pour toute la liste.
-      - Grille à plusieurs colonnes ET responsive (ex. `sound-item-grid` dans `profile-page.component.html`, `repeat(auto-fill, minmax(...))`) : `first`/`i === 0` ne suffit pas (il faut toute la 1ère ligne), et un nombre de colonnes figé en CSS (`:nth-child(-n + N)`) non plus — le nombre réel de colonnes varie avec la largeur du conteneur (fenêtre redimensionnée, sidebar, etc.). Solution appliquée : un `ResizeObserver` sur l'élément grille (`viewChild` + `effect`, voir `profile-page.component.ts` `soundGridColumns`/`updateSoundGridColumns`) recalcule le nombre de colonnes réellement rendues à chaque redimensionnement (même formule que le CSS : `floor((largeurConteneur+gap)/(minColonne+gap))`, valeurs dupliquées en constantes `SOUND_GRID_GAP`/`SOUND_GRID_MIN_COL` à garder synchronisées avec le CSS de la grille), exposé en signal et utilisé côté template via `[tooltipPosition]="i < soundGridColumns.columns() ? 'bottom-left' : 'top-left'"`. Ne pas cleanup l'observer dans `OnDestroy` serait une fuite mémoire.
-    - `*-left` / `*-right` : ancré à gauche/droite au lieu de centré (éléments proches d'un bord gauche/droit — ex. bouton "Retour", bouton profil en haut à droite, boutons × en bord de ligne/tuile). Combinable avec `bottom`/`top` (ex. `'bottom-right'`).
-    - `left` / `right` : sur le côté au lieu d'au-dessus, centré verticalement — élément collé au bord haut/bas de l'écran où même `top`/`bottom` manquerait de place (ex. `.combat-edge-tab`, onglet replié collé au bord gauche).
-  - `[tooltipMultiline]="true"` : largeur max + retour à la ligne (libellés longs/dynamiques, ex. `manual-close-switch`).
-  - `[tooltipOnlyIfTruncated]="true"` : n'affiche le tooltip que si le texte de l'élément est réellement tronqué (`scrollWidth > clientWidth`, ex. nom de personnage/objet coupé par un `text-overflow: ellipsis`) — remplace tout mécanisme JS maison de détection de troncature (signal + handler `mouseenter` dédié) qui existait avant cette directive.
-  - `[tooltipDisabled]="true"` : désactive le tooltip sans retirer le binding `[appTooltip]` (pratique quand le texte lui-même dépend déjà d'une condition, ex. `variant() === 'header' ? (...) : null` — dans ce cas `tooltipDisabled` n'est même pas nécessaire, `appTooltip` à `null` suffit déjà à ne rien afficher).
-  - Le tooltip natif du navigateur (délai ~1s, rendu OS) reste affiché en parallèle de celui-ci — comportement accepté, aucun moyen CSS de le désactiver ; `TooltipDirective` ne pose pas d'attribut `title` natif (contrairement à l'ancien système), donc ce doublon a disparu de fait pour tout ce qui a été migré vers `[appTooltip]`.
-  - Accessibilité : la directive pose `aria-describedby` sur l'élément survolé/focus (retiré à la fermeture), pointant vers l'élément `role="tooltip"` rendu par `<app-tooltip />` — pas besoin d'y penser manuellement par appelant.
-  - Déclenchement clavier : `:focus-visible` uniquement (pas tout `focus`), pour ne pas afficher le tooltip sur un focus obtenu par clic souris — réplique le comportement de l'ancien système CSS.
-- **Boutons icône** : classe globale `.icon-btn` (`styles.css`) pour tout bouton carré contenant uniquement une icône/glyphe (reset, suppression, fermeture...). Variante `.reset-btn` pour l'état rouge au survol (action destructive). Toujours accompagner d'un `[appTooltip]` (voir tooltips ci-dessus) — un bouton icône seul sans libellé visible doit systématiquement en avoir un.
-- **Icônes SVG génériques** : sprite `public/assets/icons-*.svg` (nom hashé, régénérer le hash si le contenu change), servi via `<app-icon name="..." [size]="..." [strokeWidth]="..." />` (`shared/icon`, liste des noms dans `AppIconName`) plutôt qu'un `<svg>` inline recopié. Un pictogramme rejoint le sprite dès qu'il est **répété** (plusieurs appelants, y compris dans un `@for`/`@if`-`@else` à fort volume comme une grille) — ne pas y mettre un SVG petit et strictement contextuel à un seul endroit (ex. `shared/ko-icon`, `shared/flag-icon`, l'icône "main" de `manual-close-switch` dans `profile-page`) : le sortir n'apporterait rien. Toujours passer `[size]` explicitement si la taille voulue diffère du défaut (20px) — une règle CSS externe du type `.mon-bouton svg { width: Npx }` ne peut plus atteindre le `<svg>` interne du composant (il vit dans le template de `IconComponent`, pas celui de l'appelant), elle deviendrait silencieusement morte.
-- **Panneaux d'outils** (Combat/Suivi/Chat, page profil...) : classe globale `.tool-panel` (`styles.css`) — fond, bordure, radius, ombre, `overflow: hidden` déjà gérés. Structure attendue à l'intérieur : `.panel-header` (classe globale) puis le contenu scrollable propre au composant.
-- **Header applicatif** (`app.css` `.app-header`) : porte explicitement `position: relative; z-index: 10;`. Nécessaire car c'est un flex-item de `.view-panel` sans quoi son contenu perd le duel d'empilement face au contenu principal (`.app-main`) qui vient après lui dans le DOM et repeint par-dessus au moindre chevauchement — bug réel corrigé en session (tooltip "Profil" à moitié caché par le panneau Chat, à l'époque du `::after` local ; `TooltipDirective` n'y est plus exposée, voir plus haut, mais le reste du contenu du header l'est toujours). Si un nouvel élément fixe/sticky est ajouté ailleurs dans l'app et se retrouve caché par du contenu qui le suit dans le DOM, suspecter le même mécanisme (stacking context manquant sur un ancêtre flex/grid-item) avant de chercher une autre cause.
-- **`[value]` sur un `<select>` dont les `<option>` viennent d'un `@for` ne prend jamais** : Angular applique les propriétés de l'élément hôte AVANT de rendre son contenu embarqué, donc `select.value = 'x'` s'exécute alors qu'aucune `<option>` n'existe encore — le navigateur ignore l'affectation et le select retombe sur sa première option. Bug réel : le serveur de jeu d'un compte du roster était bien enregistré (localStorage ET compte serveur) mais s'affichait « Serveur ? » au changement d'onglet de compte comme au rechargement. Poser la sélection sur les options (`[selected]="option === valeur"`), jamais `[value]` sur le select — voir le `ng-template #gameServerSelect` de `profile-page.component.html`.
-- **Un conteneur `overflow-x: auto` rogne AUSSI verticalement** : dès qu'un axe vaut `auto`/`hidden`/`scroll`, l'autre ne peut plus valoir `visible` (CSS Overflow §3). Bug réel d'origine sur `app-tab-bar` (onglets, bouton « tous les onglets », « ? » d'aide, croix de suppression) : leurs tooltips, alors rendus en `::after` local, disparaissaient entièrement dans `.tab-bar-scroll`. Corrigé à l'époque par un padding compensatoire (`--tab-bar-tooltip-room`, réservait la hauteur du tooltip puis l'annulait par une marge négative) — **retiré depuis**, `TooltipDirective` (voir plus haut) rend le tooltip au niveau racine en `position: fixed`, donc plus jamais affecté par l'`overflow` d'un ancêtre. Ce point CSS (l'un des deux axes ne peut plus valoir `visible` dès que l'autre est contraint) reste vrai et utile à connaître pour tout AUTRE contenu (pas les tooltips) qui déborderait d'un tel conteneur.
-- **Signal d'index nullable (`number | null`)** : ne jamais tester `@if (signal(); as x)` sur un signal qui peut légitimement valoir `0` (ex. `avatarIndex`) — `0` est falsy en JS/Angular et le bloc `@else` se déclenche à tort. Toujours écrire `@if (signal() !== null)` explicitement dans ce cas (bug réel corrigé en session : le tout premier avatar de la liste ne s'affichait jamais).
-- **`position: fixed` niché dans un ancêtre `transform`** : n'importe quelle valeur de `transform` autre que `none` sur un ANCÊTRE — même une matrice identité (`translateX(0)`) — crée un nouveau _containing block_ pour tout descendant `position: fixed`, qui se positionne alors relativement à CET ancêtre plutôt qu'au viewport. Piège réel rencontré : `app-class-picker` niché dans `.recap-panel` (centré via `transform: translate(-50%,-50%)`) atterrissait à des centaines de pixels du point de clic réel. **Solution retenue : rendre `<app-class-picker>` une seule fois au niveau racine** (`app.html`, sibling de `.view-slider`/`.app-shell`, aucun ancêtre `transform`), piloté par un petit service partagé (`ClassPickerService`, `core/services/class-picker.service.ts`) plutôt que dupliqué localement dans chaque composant appelant (`entity-damage-list`, `session-recap`) — tout composant qui a besoin d'ouvrir le picker appelle `classPickerService.open(name, x, y, onChosen)`. Réutiliser ce service pour tout futur menu contextuel `position: fixed` plutôt que de le nicher localement. `TooltipService`/`TooltipDirective` (voir plus haut) applique exactement le même principe pour les tooltips.
-- **Ajouter un 3ᵉ enfant à un conteneur `justify-content: space-between` déplace le 2ᵉ enfant existant** (il n'est plus flush-right, il se retrouve au milieu) — piège rencontré en ajoutant un caret de repli à `.loot-header-row` (2 enfants → 3), qui a déplacé les boutons de tri du bord droit vers le centre. Si l'agencement des enfants EXISTANTS doit rester identique à l'ajout d'un nouvel élément (ex. caret/badge), isoler les enfants d'origine dans un wrapper dédié (`flex-grow:1; display:flex; justify-content:space-between;` reproduisant EXACTEMENT l'ancien conteneur) et n'ajouter le nouvel élément qu'en sibling de ce wrapper — voir `.loot-header-main` dans `damage-meter.component.css`.
-- **Mesurer un élément (`offsetWidth`/`offsetHeight`) dans un `effect()` juste après qu'un `viewChild` se résout peut donner une taille transitoire, pas la taille finale** — le contenu interne (ex. grille CSS avec `@for`) peut ne pas avoir fini son layout au moment de cette toute première lecture (mesuré : ~52px au lieu des ~256px réels pour `class-picker`, faussant tout calcul de bord d'écran basé dessus). Ne jamais faire confiance à une lecture ponctuelle de taille dans un `effect()` déclenché par `viewChild()` ; toujours passer par un `ResizeObserver` sur l'élément (comme pour `soundGridColumns` dans `profile-page.component.ts`), qui se redéclenche automatiquement une fois la taille réelle atteinte et corrige la valeur.
-- **Pas-à-pas d'onboarding (`shared/onboarding-tour`, contenu dans `core/data/onboarding-slides.data.ts`)** : diapositives composées de blocs typés (`hero` = capture + légende numérotée, `zigzag`, `mosaic`, `image`, `tip`), textes HTML `onboarding.<slide>.*` rendus via `tHtml`, captures JPEG statiques annotées dans `public/assets/onboarding/`. Une nouvelle fonctionnalité se documente en ajoutant une diapositive (ou un bloc) dans ce fichier + ses clés dans les 4 locales — le spec `onboarding-slides.data.spec.ts` échoue si une clé manque. Les pastilles orange (`--ob-callout`) doivent garder la teinte déjà « cuite » dans les captures.
-- **Téléchargement de l'overlay de bureau (`app-overlay-download`, `shared/overlay-download/`) et bannière d'annonce (`app-overlay-announcement`, `shared/overlay-announcement/`, rendue au niveau racine dans `app.html`)** : pilotés par `OverlayReleaseService` (système détecté via `core/utils/client-os.util.ts`, dernière version via `GET /api/v1/overlay/latest`, fermeture de la bannière en `localStorage`). La bannière occupe la même place que `app-update-notice` et s'efface devant elle ; elle n'apparaît qu'avec un `wakfu.log` connecté, puisqu'elle mène à l'onglet Connexion du profil, protégé par `fileConnectedGuard`. Tout futur lien vers l'overlay (aide, pas-à-pas...) réutilise ce service plutôt que de reconstruire les URLs. Sa marque visuelle (logo violet puis « WAKFU COMPANION » accent + « OVERLAY » italique atténué, sur une ligne, en HTML/CSS hormis le logo) est le composant `app-overlay-brand` (`shared/overlay-brand/`, décoratif, taille via `--overlay-brand-font-size` posée sur la balise). Les logos Windows/Linux sont partagés dans `core/data/os-logos.data.ts` — le réutiliser partout où l'overlay est présenté.
-- **Carte de notification overlay (`app-announcement-card`, `shared/announcement-card/`)** : enveloppe commune (position fixe sous le header, bandeau `app-overlay-brand` + pastille, titre, contenu projeté, « Plus tard » + action principale) de la bannière « Nouveau » (`app-overlay-announcement`) et de l'avertissement « Important » orange (`app-overlay-conflict-notice`, piloté par `OverlayConflictService`) : `wakfu.log` réel ouvert (`LogFileAccessService.simulated` à `false`) par un compte qui a un overlay appairé, donc des combats envoyés deux fois au serveur. La bannière « Nouveau » est masquée pour tout compte qui a déjà un overlay appairé (`OverlayConflictService.pairedOverlay`, attendue avant affichage). L'avertissement revient à chaque nouvelle connexion du fichier et passe avant la bannière « Nouveau » ; la mise à jour du site passe avant les deux. Toute future notification liée à l'overlay réutilise cette carte (`tone`, `[clickable]`, `--announcement-card-width`). Ses captures (`public/assets/overlay-conflict/`, en 2x sur 44 px de haut, thèmes sombre/clair, bouton dans les 4 langues) se refont avec Playwright sur les URLs préfixées par langue (`/en/`...). Ne jamais les écrire directement dans `public/` pendant que `ng serve` tourne : le rechargement à chaud détruit la page en cours de capture.
-- **Le gabarit global `button` de `styles.css` (hauteur fixe 28px, `display:flex`, contenu centré) s'applique à TOUT `<button>`** : un bouton qui n'est pas une « pilule » (élément de sommaire sur plusieurs lignes, carte cliquable, image cliquable, voile plein écran) doit le neutraliser explicitement (`height:auto; justify-content:flex-start`), sinon son texte se chevauche ou se centre — piège rencontré sur le sommaire et les cartes de chapitre du pas-à-pas.
+L'application web (tableau de bord, profil, historique, i18n, synchronisation) a été retirée au
+profit de l'overlay de bureau. Il reste une page d'accueil (`features/landing`), trois pages
+légales (`features/legal`) et la page d'appairage `/pair` (`features/native-pair`), en français,
+thème sombre unique. La maquette de référence de la page d'accueil est la « maquette A, HUD ».
 
-## Pièges CSS de layout
+## Composants partagés (réutiliser, ne pas recréer)
 
-### Sticky (`position: sticky`) : deux pièges CSS qui l'empêchent silencieusement de fonctionner
+**Toujours un composant partagé, jamais un bloc HTML+CSS+JS local recopié**, même s'il ne semble
+utilisé qu'à un seul endroit.
 
-Rencontrés (et corrigés) sur le rail de navigation desktop de la page profil (`.profile-rail`/`.roster-account-rail`, `profile-page.component.css`) — un `position: sticky; top: 0` posé sur un élément peut être syntaxiquement correct, `getComputedStyle` peut même confirmer `position: sticky`, et pourtant ne produire **aucun** effet visible au scroll, pour deux raisons indépendantes et non évidentes à la lecture du CSS seul (vérifiées uniquement via `getBoundingClientRect()` en boucle pendant un scroll simulé, voir méthode de test ci-dessus) :
+| Composant | Rôle |
+| --- | --- |
+| `app-site-header`, `app-site-footer` | En-tête (marque, dernière version de l'overlay) et pied de page (liens légaux, mention Ankama, pastille vie privée) de toutes les pages |
+| `app-overlay-brand` | Marque « Wakfu Companion Overlay beta », taille via `--brand-size` |
+| `app-privacy-commitments` | Pastille « Vie privée : nos engagements » et son panneau |
+| `app-feature-section` | Rubrique de la page d'accueil : étiquette, titre bicolore, texte, points forts, visuel projeté ; teinte via `hue` |
+| `app-section-rail` | Rail de rubriques fixe (≥ 1240 px), indicateur par IntersectionObserver |
+| `app-image-zoom` | Loupe : capture de contexte avec zone encadrée, puis agrandissement |
+| `app-toggle-group` | Choix unique (`aria-pressed`), variantes `joined`, `chips`, `pill` |
+| `app-copy-command` | Commande de terminal avec bouton Copier |
+| `app-overlay-download` | Carte de téléchargement Windows / Linux |
+| `app-legal-layout` | Mise en page des pages légales (texte projeté) |
+| `app-auth-provider-buttons`, `app-code-input` | Connexion Discord/Google et saisie du code d'appairage (`/pair`) |
 
-1. **Sticky sur le seul enfant d'un conteneur défilant, sans rien d'autre autour** : si l'élément sticky occupe déjà 100% de la zone défilante de son parent (rien à scroller "sous" ou "au-dessus" de lui dans ce même conteneur), le sticky équivaut exactement à `position: static` — il n'y a tout simplement rien pour lui donner l'occasion de "décrocher". Piège rencontré en ajoutant `position: sticky` sur un wrapper qui était le SEUL enfant de son `overflow-y: auto` — inutile, à retirer plutôt qu'à déboguer.
-2. **N'importe quel ancêtre avec un `overflow` autre que `visible` — y compris `hidden`, même s'il ne clippe jamais rien en pratique** — devient, au sens CSS, le "conteneur de défilement" de référence pour le calcul du sticky, à la place du vrai conteneur qui scrolle plus loin dans l'arbre. Si cet ancêtre-écran ne scrolle lui-même jamais (`scrollTop` toujours à 0 — cas d'un `overflow: hidden` posé "au cas où" sur un panneau dont le contenu ne dépasse en réalité jamais sa propre boîte), l'élément sticky suit cet ancêtre comme un bloc rigide pendant que celui-ci défile normalement plus haut : aucun effet de collage visible, alors que le sticky est bien actif. Repérer ce cas en listant, dans `getComputedStyle`, l'`overflow`/`overflow-x`/`overflow-y` de CHAQUE ancêtre entre l'élément sticky et le véritable conteneur qui scrolle (`.app-page-body` sur cette page) — le premier qui n'est pas `visible` est le coupable, qu'il ait ou non un rôle visuel évident.
+- Jetons de couleur et polices dans `src/styles.css` (`--void`, `--cyan`, `--hue`…). Chaque
+  rubrique pose sa teinte dans `--hue`, héritée par ses enfants.
+- Version et tailles de l'overlay : `OverlayReleaseService` (`GET /api/v1/overlay/latest`), jamais
+  en dur. Logos et captures : `core/data/site-assets.data.ts`, fichiers hachés dans
+  `public/assets/` (provenance dans `public/assets/SOURCES.md`).
+- Polices auto-hébergées (`public/assets/fonts/`) : la CSP (`public/_headers`) n'autorise aucune
+  origine externe.
 
-Une 3ᵉ cause, plus générale (un `height: 100%` sous un ancêtre flex à hauteur non définie) peut aussi supprimer toute "marge de manœuvre" nécessaire au sticky en stretchant l'élément à la hauteur totale de son bloc englobant (plus de place pour "décrocher") : plafonner sa hauteur (`max-height`, mesuré dynamiquement — `railMaxHeight`/`ResizeObserver` dans `ProfilePageComponent`, jamais une valeur `vh` en dur qui ne défalquerait pas le chrome au-dessus) est alors nécessaire en plus des deux points ci-dessus, pas à leur place.
+## Pièges CSS rencontrés
 
-### `transform: translateX(-50%)` ≠ `left: -50%`
-
-Le premier se résout par rapport à la largeur de l'élément lui-même, le second par rapport au bloc englobant. Confondre les deux dans le slider deux-panneaux (`app.css` `.view-slider`) a produit un vrai bug de nav (écran coupé en deux en permanence) — toujours utiliser `transform` pour ce genre de translation proportionnelle à un conteneur plus large que son parent.
+- **`display` d'une règle de classe écrase `[hidden]`** : un panneau en `display: flex` reste
+  visible malgré l'attribut `hidden`. `styles.css` force `[hidden] { display: none !important; }`.
+- **Images déformées** : avec des attributs `width`/`height` et un `max-width`, la hauteur doit
+  rester `auto` (`img { height: auto }` global) ; les attributs ne donnent que le ratio.
+- **Un conteneur `overflow-x: auto` rogne aussi verticalement** : dès qu'un axe vaut
+  `auto`/`hidden`/`scroll`, l'autre ne peut plus valoir `visible`.
+- **`position: fixed` sous un ancêtre `transform`** se positionne par rapport à cet ancêtre, pas
+  au viewport.
