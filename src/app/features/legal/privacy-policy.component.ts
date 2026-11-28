@@ -141,9 +141,10 @@ import { LegalLayoutComponent } from '../../shared/legal-layout/legal-layout.com
         l'overlay ouvre la page d'appairage du site dans votre navigateur. Vous vous connectez avec
         Discord ou Google — nous ne recevons et ne stockons aucun mot de passe —, puis vous
         confirmez le code affiché par l'overlay. L'overlay reçoit alors un jeton de session qui ne
-        sert qu'à télécharger votre historique et à le conserver sur votre ordinateur ; il signale
-        ensuite au site que la récupération a réussi, puis la session est supprimée et le jeton
-        oublié.
+        sert qu'à télécharger votre historique et à le conserver sur votre ordinateur, ainsi que,
+        une seule fois, vos anciens réglages (personnages, alertes, mots guettés dans le chat) ; il
+        signale ensuite au site que la récupération a réussi, puis la session est supprimée et le
+        jeton oublié.
       </p>
       <p>
         Pour vous aider à repérer une demande qui ne viendrait pas de vous, nos serveurs conservent,

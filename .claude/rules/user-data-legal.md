@@ -15,7 +15,9 @@ Portée : données des anciens comptes, API restante, purges RGPD et textes lég
 - Le site n'accepte plus de nouvel historique ni de réglages. L'API restante sert uniquement à la
   récupération de l'historique par l'overlay : OAuth (`auth/[provider]/start|callback`),
   `auth/me`, appairage natif (`auth/native/*`), lecture paginée `GET /history/{fights,purchases,
-  trades,pacts}`, `POST /history/imported` (colonne `users.history_imported`), plus
+  trades,pacts}`, `POST /history/imported` (colonne `users.history_imported`), `GET /settings`
+  (lecture seule : les overlays installés avant le 2026-11-29 y valident leur jeton, l'overlay à
+  jour y copie une fois roster, profil d'alertes et recherches de chat), plus
   `overlay/latest`, `overlay/download/[platform]` (public) et `health`.
 - **Ne jamais modifier le schéma ni les migrations** (`server/db/`) pendant cette période : la
   base de production reste celle des comptes à migrer. Aucun script n'est à lancer sur la base

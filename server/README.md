@@ -11,10 +11,12 @@ garde ses données sur l'ordinateur du joueur. Le serveur ne sert plus qu'à deu
 - **la récupération de l'historique des comptes non migrés, jusqu'à janvier 2027** : OAuth
   Discord/Google (`auth/[provider]/start|callback`), `GET /auth/me`, appairage natif
   (`auth/native/{pairing,pair,claim,poll,session}`), lecture paginée
-  `GET /history/{fights,purchases,trades,pacts}` et `POST /history/imported`. Plus `GET /health`.
+  `GET /history/{fights,purchases,trades,pacts}`, `POST /history/imported` et `GET /settings` en
+  lecture seule (validation du jeton des overlays installés avant le 2026-11-29, copie unique des
+  anciens réglages dans l'overlay à jour). Plus `GET /health`.
 
 Supprimés le 2026-11-29 : écriture de l'historique (`POST`/`DELETE` sur `/history/*`,
-`history/stats`), réglages synchronisés (`settings`), catalogue (`catalog/*`, `items`, `monsters`,
+`history/stats`), écriture des réglages (`PATCH`/`PUT /settings`), catalogue (`catalog/*`, `items`, `monsters`,
 `monster-families`, `monster-loot`, `dungeons`, `game-servers`), relais d'icônes (`icons`), jeton
 d'application (`app/token`), gestion du compte (`auth/{logout,sessions,account,export}`) et
 Turnstile, ainsi que les scripts d'import du catalogue et de rattrapage.
