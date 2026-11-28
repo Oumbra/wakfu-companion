@@ -1,932 +1,197 @@
-/* Charte graphique reprise de https://wakfu-companion.nexuswow.workers.dev/ */
+/* Styles globaux du site de présentation de l'overlay (thème sombre unique).
+   Polices auto-hébergées (CSP `font-src 'self'`, voir public/_headers) : sous-ensemble latin des
+   fichiers Google Fonts, provenance dans public/assets/SOURCES.md. */
+
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/assets/fonts/chakra-petch-600-a5888696.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/assets/fonts/chakra-petch-700-ce5095dc.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Ubuntu';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/ubuntu-400-dabae363.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Ubuntu';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/ubuntu-400i-bc79d1b3.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Ubuntu';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/assets/fonts/ubuntu-500-428ec293.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Ubuntu';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/assets/fonts/ubuntu-700-3658a071.woff2') format('woff2');
+}
+/* Police variable : un seul fichier couvre les graisses 400 à 600. */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/assets/fonts/jetbrains-mono-83c005d4.woff2') format('woff2');
+}
+
+/* Chaque rubrique de la page porte sa propre teinte (`--hue`), reprise par son titre, son cadre
+   HUD et son halo de fond. */
 :root {
+  --void: #07090d;
+  --panel: #0d1117;
+  --line: #1c2430;
+  --fg: #e6edf3;
+  --muted: #8b98a7;
+  --cyan: #00d2ff;
+  --violet: #b07cf0;
+  --gold: #f4c95d;
+  --ember: #ff9b3d;
+  --leaf: #4fd68a;
+  --sky: #7fb2ff;
+  --green: #2ecc71;
+  --f-display: 'Chakra Petch', 'Ubuntu', system-ui, sans-serif;
+  --f-body: 'Ubuntu', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --hue: var(--cyan);
   color-scheme: dark;
-  --bg-color: #121212;
-  --panel-bg: #1e1e1e;
-  --panel-header-bg: #2a2a2a;
-  --text-color: #e0e0e0;
-  --text-muted: #888;
-  --accent: #00d2ff;
-  --on-accent: #04222a; /* texte/icône affiché SUR un fond --accent (bouton principal, état actif...) */
-  --border: #333;
-
-  /* Palier(s) de surface additionnels, en plus de bg-color/panel-bg/panel-header-bg ci-dessus —
-     introduits pour le thème clair (voir [data-theme='light'] plus bas) : la majorité des ~250
-     couleurs grises codées en dur à travers les composants (recensées via `grep -roh '#[0-9a-f]
-     {3,6}'`) ne sont pas de vraies teintes distinctes mais des variations organiques d'un même
-     petit nombre de rôles (fond en creux, fond surélevé, état survolé/actif, bordure appuyée,
-     texte à forte emphase) — consolidées ici en tokens uniques pour que l'inversion du thème
-     reste cohérente partout plutôt que composant par composant. */
-  --surface-well: #181818; /* fonds en creux : champs de recherche, listes défilantes, barres de contrôle */
-  --surface-raised: #262626; /* fonds surélevés : menus, popovers, tuiles, lignes survolées */
-  --surface-active: #333333; /* état actif/sélectionné/appuyé au-dessus de surface-raised */
-  --border-strong: #4d4d4d; /* bordure plus marquée que --border (champs, boutons pointillés) */
-  --text-bright: #f2f2f2; /* texte à emphase forte (au-dessus de --text-color) */
-  --toggle-thumb: #cccccc; /* curseur des interrupteurs on/off */
-  --tint-weak: rgba(255, 255, 255, 0.06); /* survol/focus discret sur une surface sombre */
-  --tint-medium: rgba(255, 255, 255, 0.12);
-  --tint-strong: rgba(255, 255, 255, 0.18);
-  --row-stripe: #30303080; /* bande alternée une ligne sur deux (listes) */
-  --ko-overlay: #363636a6; /* assombrissement d'une ligne "à zéro" (KO...) */
-
-  --btn-active-green: #2ecc71;
-  --btn-active-red: #e74c3c;
-  --highlight-green: rgba(46, 204, 113, 0.2);
-  --highlight-green-border: #2ecc71;
-
-  --chat-msg-bg: #252525;
-  --scrollbar-track: #1a1a1a;
-  --scrollbar-thumb: #444;
-
-  --dmg-fire: #e9782d;
-  --dmg-air: #d69dfc;
-  --dmg-earth: #1b8045;
-  --dmg-water: #00e1ff;
-  --dmg-light: #ffd700;
-  --dmg-stasis: #cf9fff;
-  --dmg-neutre: #cfcfcf;
-  --dmg-inconnu: #999;
-
-  --kama-color: rgb(255, 215, 0);
-
-  --channel-proximite: #d8d8d8;
-  --channel-groupe: #00d2ff;
-  --channel-guilde: #b48cff;
-  --channel-recrutement: #2ecc71;
-  --channel-commerce: #ffd700;
-  --channel-communaute: #5dade2;
-}
-
-/* Thème clair (ThemeService, `data-theme` posé sur <html>) — QUATRE variantes sélectionnables
-   (`data-light-theme`, voir ThemeService.lightVariant / page profil > Accessibilité > Thème),
-   plutôt qu'une inversion unique de la palette sombre. Deux couches :
-   1. `:root[data-theme='light']` porte tout ce qui est PARTAGÉ par les 4 variantes : la
-      recoloration des couleurs sémantiques (dégâts élémentaires, canaux de chat, rareté d'objet,
-      victoire/défaite, kamas) — calibrées pour un fond sombre à l'origine, elles échouaient très
-      majoritairement au contraste WCAG AA (4.5:1) sur fond clair (audité, puis revu par deux
-      personas experts indépendants) — ainsi que les valeurs structurelles par défaut, qui sont
-      celles de la variante `'a'` (« Ardoise Douce », recommandée par cet audit comme premier
-      déploiement).
-   2. `:root[data-theme='light'][data-light-theme='b'|'c'|'d']` ne redéfinit QUE les jetons
-      structurels qui diffèrent de la variante par défaut (fond/panneaux/bordures/texte/accent) —
-      la recoloration sémantique de la couche 1 reste strictement identique aux 4 variantes (elle a
-      été vérifiée conforme WCAG sur chacun des 4 fonds/panneaux réels, pas seulement sur blanc pur).
-   Toujours pas de media query `prefers-color-scheme` correspondante : la détection du thème
-   système n'a lieu qu'une fois, au tout premier lancement (voir ThemeService), et se fige ensuite
-   en `data-theme` explicite. */
-:root[data-theme='light'] {
-  color-scheme: light;
-
-  /* --- Recoloration sémantique, partagée par les 4 variantes --- */
-  --dmg-fire: #bb5614;
-  --dmg-air: #a92ff9;
-  --dmg-earth: #1b8045;
-  --dmg-water: #007f91;
-  --dmg-light: #877200;
-  --dmg-stasis: #9d39ff;
-  --dmg-neutre: #737373;
-  --dmg-inconnu: #666666;
-  --kama-color: #877200;
-  --channel-groupe: #00768f;
-  --channel-guilde: #8240ff;
-  --channel-recrutement: #1c7d45;
-  --channel-commerce: #806c00;
-  --channel-communaute: #1f73ab;
-  /* "Proximité" (#d8d8d8, quasi blanc) est conçue pour trancher sur un fond sombre — sur fond
-     clair elle devient quasi invisible, d'où cette redéfinition (contrairement aux autres canaux
-     ci-dessus, présente aussi dans l'ancien bloc clair non recoloré). */
-  --channel-proximite: #5a5f66;
-  --btn-active-green: #1e8449;
-  --btn-active-red: #dc2d1b;
-  --highlight-green: rgba(30, 132, 73, 0.16);
-  --highlight-green-border: #1e8449;
-
-  /* --- Variante par défaut : A · Ardoise Douce --- */
-  --bg-color: #f7f7f8;
-  --panel-bg: #ffffff;
-  --panel-header-bg: #eceef0;
-  --text-color: #1a1a1a;
-  --text-muted: #767676;
-  --border: #e1e3e6;
-  --accent: #00748a;
-  --on-accent: #ffffff;
-
-  --surface-well: #eef0f2;
-  --surface-raised: #e9ebee;
-  --surface-active: #dde1e6;
-  --border-strong: #c7cbd1;
-  --text-bright: #0d0d0d;
-  --toggle-thumb: #ffffff;
-  --tint-weak: rgba(0, 0, 0, 0.05);
-  --tint-medium: rgba(0, 0, 0, 0.08);
-  --tint-strong: rgba(0, 0, 0, 0.12);
-  --row-stripe: rgba(0, 0, 0, 0.04);
-  --ko-overlay: rgba(0, 0, 0, 0.08);
-
-  --chat-msg-bg: #f2f3f5;
-  --scrollbar-track: #eceef0;
-  --scrollbar-thumb: #c6c9cd;
-}
-
-/* B · Papier Chaud — fond parchemin, accent encre saphir. */
-:root[data-theme='light'][data-light-theme='b'] {
-  --bg-color: #faf6ee;
-  --panel-bg: #fffdf9;
-  --panel-header-bg: #f1e9d8;
-  --text-color: #2b2013;
-  --text-muted: #7d6d52;
-  --border: #e6dcc6;
-  --accent: #2a4d8f;
-  --on-accent: #ffffff;
-
-  --surface-well: #f5efe1;
-  --surface-raised: #f8f2e6;
-  --surface-active: #ebdfc5;
-  --border-strong: #cbbd9c;
-  --text-bright: #1a1408;
-  --tint-weak: rgba(43, 32, 19, 0.035);
-  --tint-medium: rgba(43, 32, 19, 0.07);
-  --tint-strong: rgba(43, 32, 19, 0.14);
-  --row-stripe: rgba(43, 32, 19, 0.05);
-  --ko-overlay: rgba(43, 32, 19, 0.09);
-
-  --chat-msg-bg: #f5efe1;
-  --scrollbar-track: #f1e9d8;
-  --scrollbar-thumb: #cbbd9c;
-}
-
-/* C · Ciel Nordique — bleu-gris, registre outil/pro. */
-:root[data-theme='light'][data-light-theme='c'] {
-  --bg-color: #eceff4;
-  --panel-bg: #f9fafc;
-  --panel-header-bg: #e5e9f0;
-  --text-color: #2e3440;
-  --text-muted: #5c6675;
-  --border: #d8dee9;
-  --accent: #3763a6;
-  --on-accent: #ffffff;
-
-  --surface-well: #e9edf3;
-  --surface-raised: #eef1f6;
-  --surface-active: #dbe1ea;
-  --border-strong: #b8c1d1;
-  --text-bright: #1c222b;
-  --tint-weak: rgba(46, 52, 64, 0.03);
-  --tint-medium: rgba(46, 52, 64, 0.06);
-  --tint-strong: rgba(46, 52, 64, 0.12);
-  --row-stripe: rgba(46, 52, 64, 0.04);
-  --ko-overlay: rgba(46, 52, 64, 0.08);
-
-  --chat-msg-bg: #e9edf3;
-  --scrollbar-track: #e5e9f0;
-  --scrollbar-thumb: #b8c1d1;
-}
-
-/* D · Contraste Élevé — priorité accessibilité maximale (noir/blanc quasi purs, bordures
-   renforcées, accent franc). */
-:root[data-theme='light'][data-light-theme='d'] {
-  --bg-color: #f4f4f5;
-  --panel-bg: #ffffff;
-  --panel-header-bg: #e4e4e7;
-  --text-color: #0a0a0a;
-  --text-muted: #595c60;
-  --border: #c9cbd1;
-  --accent: #0058c7;
-  --on-accent: #ffffff;
-
-  --surface-well: #ececee;
-  --surface-raised: #f1f1f2;
-  --surface-active: #dadadd;
-  --border-strong: #8c939c;
-  --text-bright: #000000;
-  --tint-weak: rgba(0, 0, 0, 0.05);
-  --tint-medium: rgba(0, 0, 0, 0.08);
-  --tint-strong: rgba(0, 0, 0, 0.14);
-  --row-stripe: rgba(0, 0, 0, 0.05);
-  --ko-overlay: rgba(0, 0, 0, 0.1);
-
-  --chat-msg-bg: #ececee;
-  --scrollbar-track: #e4e4e7;
-  --scrollbar-thumb: #8c939c;
-}
-
-/* Couleurs de rareté d'objet Wakfu — palette partagée par toute UI qui affiche un objet
-   (butin d'historique/session, achats, échanges, suivi, tuiles d'alerte son du profil...).
-   Chaque template applique une classe .rarity-xxx (voir rarityClass()/loot-sort.util.ts)
-   sur l'élément concerné ; seule la couleur de base --rarity-color est centralisée ici,
-   à charge de chaque composant de définir SA propre formule de bordure/dégradé à partir
-   de var(--rarity-color) (les nuances varient volontairement d'un composant à l'autre).
-   Volontairement identiques entre thème sombre et thème clair (pas de recoloration par
-   thème) — seuls les profils daltonisme ci-dessous (voir plus bas) les décalent. */
-.rarity-common {
-  --rarity-color: #c8c8c8;
-}
-.rarity-rare {
-  --rarity-color: #1dd15f;
-}
-.rarity-mythical {
-  --rarity-color: #d97a00;
-}
-.rarity-legendary {
-  --rarity-color: #c7d400;
-}
-.rarity-memory {
-  --rarity-color: #1f97e0;
-}
-.rarity-epic {
-  --rarity-color: #d84fa0;
-}
-.rarity-relic {
-  --rarity-color: #9450d9;
 }
 
 * {
   box-sizing: border-box;
 }
-
-html,
-body {
-  height: 100%;
-}
-
-body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: var(--bg-color);
-  color: var(--text-color);
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-}
-
-button {
-  border: none;
-  padding: 0 12px;
-  height: 28px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: 600;
-  font-family: inherit;
-  font-size: 0.75rem;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.2s ease;
-  color: var(--text-color);
-  background: var(--surface-active);
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-input[type='text'] {
-  background: var(--surface-well);
-  border: 1px solid var(--border-strong);
-  color: var(--text-color);
-  padding: 6px 10px;
-  border-radius: 4px;
-  font-family: inherit;
-  font-size: 0.85rem;
-}
-
-input[type='text']:focus {
-  outline: none;
-  border-color: var(--accent);
-}
-
-button.toggle-btn {
-  background-color: var(--surface-active);
-  color: var(--text-muted);
-  border: 1px solid var(--border-strong);
-  white-space: nowrap;
-}
-button.toggle-btn:hover {
-  background-color: var(--border-strong);
-  color: var(--text-bright);
-  border-color: var(--border-strong);
-}
-button.toggle-btn.active {
-  /* `color-mix` plutôt qu'un rgba() figé : doit rester cohérent quelle que soit la teinte de
-     --accent (cyan en sombre, mais bleu/vert/marine selon la palette claire active — voir
-     [data-theme='light'] plus bas). Même raison pour le hover/glow ci-dessous. */
-  background-color: color-mix(in srgb, var(--accent) 15%, transparent);
-  color: var(--accent);
-  border-color: var(--accent);
-  box-shadow: 0 0 5px color-mix(in srgb, var(--accent) 10%, transparent);
-}
-
-button.primary-btn {
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
-}
-button.primary-btn:hover {
-  background: color-mix(in srgb, var(--accent) 85%, white);
-}
-
-button.icon-btn {
-  background: var(--tint-medium);
-  color: var(--text-color);
-  border: 1px solid var(--tint-strong);
-  width: 26px;
-  height: 26px;
-  flex-shrink: 0;
-  padding: 0;
-  font-size: 0.9rem;
-}
-button.icon-btn:hover {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
-}
-
-/* Variante sans boîte (pas de fond/bordure, même au survol) : juste l'icône, voir vue grille du profil. */
-button.icon-btn.plain-icon-btn,
-button.icon-btn.plain-icon-btn:hover {
-  background: none;
-  border-color: transparent;
-}
-button.icon-btn.plain-icon-btn:hover {
-  color: var(--accent);
-}
-
-/* Badge rond à cheval sur la bordure d'un conteneur positionné (voir
-   `.kpi-del` dans tracker-strip, même principe) — combiner avec `.icon-btn`/
-   `.reset-btn` pour la couleur/le survol, cette classe ne pose que la
-   position/taille. Centrage du glyphe "×" explicite : la taille de police
-   par défaut de `.icon-btn` (0.9rem) déborde visuellement d'un rond de 19px. */
-button.badge-close-btn {
-  position: absolute;
-  top: -9px;
-  right: -9px;
-  width: 19px;
-  height: 19px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.7rem;
-  line-height: 1;
-}
-
-/* Switch à 2 options avec icônes (fond glissant), générique — même mécanisme
-   que .gender-switch/.sort-switch/.loot-sort-switch (dupliqués par composant
-   pour 3 options), factorisé ici pour un cas à 2 options réutilisable sans
-   alourdir le budget CSS par composant. Largeur à définir par l'appelant.
-   PAS d'`overflow:hidden` sur le conteneur : ça clipperait aussi la tooltip
-   (`::after`) des boutons `.icon-switch-option` dès qu'elle dépasse le
-   rectangle de 22px de haut (cas systématique, une tooltip s'affiche
-   toujours au-dessus/en dessous de son élément) — bug réel constaté à
-   l'usage. Le fond glissant est arrondi lui-même (`border-radius` sur
-   `.icon-switch-highlight`, légèrement inférieur à celui du conteneur pour
-   nicher proprement dans sa bordure de 1px) plutôt que clippé par le parent. */
-.icon-switch {
-  position: relative;
-  display: flex;
-  flex-shrink: 0;
-  height: 32px;
-  border-radius: 5px;
-  border: 1px solid var(--tint-strong);
-  background: var(--tint-medium);
-}
-.icon-switch-highlight {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 50%;
-  height: 100%;
-  border-radius: 4px;
-  background: var(--accent);
-  transition: transform 0.25s ease;
-  pointer-events: none;
-}
-.icon-switch-highlight.is-right {
-  transform: translateX(100%);
-}
-.icon-switch-option {
-  position: relative;
-  flex: 1;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  padding: 0;
-  color: var(--text-muted);
-}
-.icon-switch-option.selected {
-  color: var(--on-accent);
-}
-.icon-switch-option svg {
-  width: 13px;
-  height: 13px;
-}
-/* Variante à 3 options (fond glissant sur 1/3 de la largeur au lieu de 1/2) — réutilise la même
-   mécanique de base. `translateX(100%)`/`(200%)` restent relatifs à la largeur du fond glissant
-   lui-même (donc valables quel que soit `.icon-switch-3` ou non) : `.is-right` (2 options)
-   positionne l'option du milieu d'un switch à 3 options, `.is-far-right` la 3ᵉ. */
-.icon-switch-3 .icon-switch-highlight {
-  width: calc(100% / 3);
-}
-.icon-switch-highlight.is-far-right {
-  transform: translateX(200%);
-}
-/* Variante à 4 options (switch Session/Jour/Mois/Année, voir SessionRecapComponent) — même
-   mécanique, un 4ᵉ arrêt en plus de .is-right/.is-far-right ci-dessus. */
-.icon-switch-4 .icon-switch-highlight {
-  width: calc(100% / 4);
-}
-.icon-switch-highlight.is-farthest-right {
-  transform: translateX(300%);
-}
-
-/* Déclaré après .icon-btn : au repos, le bouton de réinitialisation (icon-btn
-   + reset-btn) est identique au bouton "changer de fichier" (fond transparent,
-   bordure grise) ; le rouge n'apparaît qu'au survol. */
-button.reset-btn:hover {
-  background-color: #b33939;
-  color: white;
-  border-color: #b33939;
-}
-
-/* Tooltips : voir `TooltipDirective` (`[appTooltip]`, shared/tooltip/) — plus
-   de système CSS `[title]`/`[data-tooltip]::after` ici (retiré : rendu au
-   niveau racine en `position: fixed`, insensible à tout `overflow`/contexte
-   d'empilement local, contrairement à l'ancien `::after`). Voir CLAUDE.md,
-   section Tooltips. */
-
-/* Portrait de la vue grille des personnages (profile-page) : placée ici
-   (plutôt que dans profile-page.component.css) pour rester sous le budget
-   `anyComponentStyle` par composant, déjà serré sur cette page. */
-.roster-character-avatar {
-  width: 64px;
-  height: 64px;
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--surface-well);
-}
-
-/* --- Panneaux --- */
-/* `height: 100%` explicite : sans ça, un panneau dont le contenu dépasse l'espace disponible
-   (ex. longue liste d'achats) grandit avec SON contenu au lieu de rester capé à la hauteur du
-   conteneur parent (grid/flex) — `.panel-body` (flex-grow + overflow-y:auto ci-dessous) ne peut
-   fournir son propre scroll interne QUE si `.tool-panel` a lui-même une hauteur définie à
-   respecter ; sinon c'est toute la page qui grandit et scrolle à la place. Bug réel constaté avec
-   un vrai fichier de log volumineux (page profil, achats...). */
-.tool-panel {
-  position: relative;
-  background: var(--panel-bg);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  height: 100%;
-  min-height: 0;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-}
-
-/* Placement d'une carte du corps du tableau de bord (voir DashboardLayoutService.gridPlan) dans
-   `.panels-row` : posé en style INLINE (`[style.grid-column]`/`[style.grid-row]`) depuis
-   DashboardComponent (Suivi/Chat/Récap, directement sur le tag hôte — `<app-chat-panel
-   style="grid-column:2">`, PAS sur un `.tool-panel` interne) ET depuis le template PROPRE
-   d'HistoryComponent (`display:contents`, un ou plusieurs `.tool-panel` scindés à part, voir
-   history.component.html, où c'est cette fois le `.tool-panel` lui-même qui porte le style) —
-   jamais une classe : une classe posée depuis le template d'HistoryComponent porterait son
-   attribut d'encapsulation de vue à LUI, pas celui de `DashboardComponent`, qu'aucune règle scopée
-   dans `dashboard.component.css` n'aurait jamais pu atteindre (bug réel rencontré avec l'ancienne
-   `.grid-span2`, remplacée par ce mécanisme). Un style inline n'a pas ce problème.
-   En dessous de 800px, `.panels-row` ne garde qu'UNE colonne/ligne (voir dashboard.component.css) :
-   ce placement doit alors être neutralisé pour tous les panneaux, quelle que soit sa provenance —
-   GLOBALE pour la même raison que ci-dessus (le sélecteur doit traverser `<app-history>`). DEUX
-   sélecteurs nécessaires, pas un seul : `.panels-row .tool-panel` couvre les panneaux
-   scindés/groupé d'HistoryComponent (grandchild) ; `.panels-row > *` couvre Suivi/Chat/Récap (leur
-   style inline vit sur le tag hôte lui-même, un enfant DIRECT de `.panels-row`, jamais atteint par
-   le premier sélecteur). Oubli réel corrigé le 2026-08-31 : en mode "mise en avant" (`bodyMode`
-   'focus', réglage par défaut), toute carte "secondaire" (Chat/Récap la plupart du temps) recevait
-   `grid-column: 2` alors que la grille mobile ne garde qu'UNE colonne explicite — la carte
-   atterrissait dans une colonne 2 implicite quasi vide, tout son contenu réel écrasé dans une
-   largeur résiduelle (retour utilisateur : carte Récap "illisible", collée au bord droit). */
-@media (max-width: 800px) {
-  .panels-row .tool-panel,
-  .panels-row > * {
-    grid-column: auto !important;
-    grid-row: auto !important;
-  }
-}
-
-.panel-header {
-  background: var(--panel-header-bg);
-  padding: 10px 15px;
-  font-weight: bold;
-  color: var(--text-bright);
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.panel-header .header-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-  letter-spacing: 1px;
-  color: var(--accent);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-/* Regroupe le libellé d'en-tête avec un élément supplémentaire (ex. icône
-   d'aide "?", voir HelpModalService) sans casser l'agencement space-between
-   d'origine de `.panel-header` (label à gauche, action(s) à droite) — même
-   principe que `.loot-header-main`/`.loot-header-left` (damage-meter/
-   fight-history) : un 3e enfant direct de `.panel-header` déplacerait le 2e
-   (ex. bouton replier) vers le centre au lieu de le laisser flush-right. */
-.panel-header-label-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-/* Repli d'un panneau du dashboard vers le menu latéral des sections repliées (voir
-   CombatPanelService/ChatPanelService/DashboardRailComponent) — desktop uniquement : en mode
-   onglet mobile, chaque panneau n'est qu'un onglet parmi d'autres, la notion de repli ne s'y
-   applique pas. Global (pas dans damage-meter.component.css comme à l'origine) : réutilisé tel
-   quel par ChatPanelComponent, même bouton/mêmes raisons. */
-.collapse-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--text-muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
-  transition: all 0.2s ease;
-}
-.collapse-btn:hover {
-  color: var(--text-bright);
-}
-/* Le pictogramme (une flèche pointant vers la gauche dans un cadre, voir le SVG copié dans chaque
-   panneau) doit pointer vers le RAIL où la carte va atterrir une fois repliée (voir
-   DashboardRailComponent) — pas toujours à gauche par défaut. Global (comme `.collapse-btn`
-   lui-même) et keyé sur `[data-menu-pos]`, posé sur le HOST de `DashboardComponent` : les panneaux
-   qui portent ce bouton (damage-meter/chat-panel/history) sont chacun un composant enfant avec son
-   propre template/SVG — une règle scopée à `dashboard.component.css` ne peut pas les atteindre
-   (même piège que `.panels-row .tool-panel`, voir plus haut). `scaleX(-1)` (miroir horizontal pur)
-   pour `right` plutôt que `rotate(180deg)` (miroir + retournement vertical, invisible ici puisque
-   l'icône est elle-même symétrique haut/bas, mais sémantiquement moins correct) ; `rotate(90deg)`
-   pour `top-left`/`top-right` (flèche horizontale vers la gauche → verticale vers le haut, sens
-   horaire). */
-[data-menu-pos='right'] .collapse-btn svg {
-  transform: scaleX(-1);
-}
-[data-menu-pos^='top'] .collapse-btn svg {
-  transform: rotate(90deg);
-}
-@media (max-width: 800px) {
-  .collapse-btn {
-    display: none;
-  }
-}
-
-/* Icône d'aide "?" (voir HelpModalService/HelpModalComponent) : petit bouton
-   rond réutilisé sur toute section/feature dotée d'une modale explicative —
-   variante de `.icon-btn`, cercle complet plutôt que carré arrondi, glyphe
-   toujours centré indépendamment de la taille de police du texte parent. */
-button.icon-btn.help-icon-btn {
-  border-radius: 50%;
-  font-size: 10px;
-  font-weight: 700;
-  flex-shrink: 0;
-  height: 16px;
-  width: 16px;
-}
-
-/* Mode onglet mobile du dashboard (voir dashboard.component.css, <=800px) :
-   sa barre d'onglets fusionne visuellement avec l'en-tête du panneau actif,
-   donc l'en-tête propre à chaque panneau (icône + "COMBAT"/"SUIVI"/"CHAT")
-   devient redondant et le haut de .tool-panel doit s'aligner sans bordure ni
-   arrondi pour continuer la barre d'onglets sans coupure. Règle globale (pas
-   dans dashboard.component.css) : .tool-panel/.panel-header sont rendus dans
-   les templates encapsulés de app-damage-meter/app-tracker/app-chat-panel,
-   qu'un sélecteur scopé au composant dashboard ne peut pas atteindre. */
-@media (max-width: 800px) {
-  .panels-row .panel-header {
-    display: none;
-  }
-  .panels-row .tool-panel {
-    border: none;
-    border-radius: 0;
-  }
-  /* Masquage effectif de l'onglet mobile inactif (voir dashboard.component.css, `.panels-row >
-     .tab-hidden`, qui ne couvre que Suivi/Chat/Récap) — les panneaux scindés/groupé
-     d'`<app-history>` (voir HistoryComponent, `.tool-panel` portant lui-même `.tab-hidden`, un cran
-     plus bas dans le DOM que ce que `dashboard.component.css` peut atteindre) ont besoin de la même
-     règle mais GLOBALE, pour la même raison que les deux ci-dessus (attribut d'encapsulation de vue
-     d'HistoryComponent, pas celui de DashboardComponent). Sans cette règle, `.tab-hidden` restait un
-     simple attribut de classe sans aucun effet visuel : Combat/Achats/Échanges non regroupés
-     s'affichaient tous simultanément en mobile au lieu de suivre l'onglet actif (bug réel corrigé,
-     voir CLAUDE.md). */
-  .panels-row .tab-hidden {
-    display: none;
-  }
-}
-
-.panel-body {
-  flex-grow: 1;
-  overflow-y: auto;
-  min-height: 0;
-  padding-right: 10px;
-}
-
-/* --- Champs génériques page profil --- */
-/* Utilisées par la plupart des onglets de ProfilePageComponent (Identité, Accessibilité,
-   Connexion, Alertes...) ET par tout composant enfant rendu dans un onglet (ex.
-   DashboardLayoutPickerComponent, Personnalisation) — GLOBALES pour cette dernière raison : un
-   composant enfant a son propre template, avec sa propre portée d'encapsulation Angular, qu'une
-   règle scopée à `profile-page.component.css` ne peut jamais atteindre même avec un nom de classe
-   identique (voir CLAUDE.md, même piège que `.tool-panel`/`.panel-header` ci-dessus). Bug réel
-   constaté : la page Personnalisation réutilisait ces classes sans jamais recevoir leur mise en
-   forme. */
-.profile-field {
-  width: 100%;
-  max-width: 950px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.profile-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--text-muted);
-}
-/* Titre de section desktop (rail de navigation, voir CLAUDE.md) : `.profile-label-row` ne sert
-qu'à ça, un par onglet, jamais dupliqué — restylé en vrai titre de page (voir
-`.profile-label-row .profile-label` plus bas) plutôt qu'en petit libellé de champ (réservé à
-`.profile-label` seul, ex. "AVATAR" au-dessus de la grille d'avatars). */
-.profile-label-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-}
-.profile-label-row .profile-label {
-  font-size: 1.05rem;
-  font-weight: 700;
-  text-transform: none;
-  letter-spacing: normal;
-  color: var(--text-bright);
-}
-/* Ligne de description sous le titre de section — un paragraphe par onglet, même mécanique que
-`.profile-label-row` juste au-dessus (pleine largeur du `.profile-field` parent, pas de cap
-propre). */
-.profile-section-desc {
-  width: 100%;
-  margin: 0 0 18px;
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  line-height: 1.5;
-}
-
-.empty-state {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  width: 100%;
-  color: var(--text-muted);
-  font-style: italic;
-  font-size: 0.95rem;
-  padding: 20px;
-  text-align: center;
-}
-
-/* --- Scrollbars --- */
-::-webkit-scrollbar {
-  width: 8px;
-  /* `height` (épaisseur d'une barre HORIZONTALE, ex. `.kpi-strip`) manquait ici : sans elle, le
-     navigateur retombe sur une épaisseur par défaut bien plus grosse que les 8px de `width`
-     (barre verticale) — décalage visible signalé par l'utilisateur sur la bande de Suivi. */
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: 4px;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* Mode daltonien (ColorblindService, `data-colorblind` posé sur <html>) : ne touche QUE les
-   paires de couleurs qui posent réellement problème pour le profil concerné — pas de palette
-   "universelle" plaquée sur les 2 profils, la confusion rouge/vert (protanopie/deutéranopie,
-   fusionnées en une seule option 'redGreen' — même correction pour les deux, voir
-   ColorblindService) n'est pas celle du bleu/jaune (tritanopie).
-
-   Ces teintes de substitution sont dédoublées par thème (bloc de base = sombre, blocs
-   `[data-theme='light']` ci-dessous = clair, partagés par les 4 variantes claires) : aucune couleur
-   ne peut satisfaire l'AA à la fois sur un panneau quasi noir et sur un panneau quasi blanc (bornes
-   de luminance requises mutuellement exclusives) — les partager aurait forcément fait échouer l'un
-   des deux thèmes. Vérifié : l'ancien override "Terre" unique (#0f6b8c) échouait déjà en sombre
-   (2,78:1 sur --panel-bg) ET en clair (échec sur blanc) — corrigé ci-dessous dans les deux sens. */
-:root[data-colorblind='redGreen'] {
-  /* Victoire/défaite : vert/rouge remplacés par bleu/orange, la paire la plus sûre pour l'axe
-     rouge-vert (les deux profils partagent cette même confusion). */
-  --btn-active-green: #3391ff;
-  --btn-active-red: #e6863c;
-  --highlight-green: rgba(51, 145, 255, 0.2);
-  --highlight-green-border: #3391ff;
-  /* Dégâts Terre : vert rapproché du rouge/orange (Feu) sur cet axe — décalé vers un bleu-sarcelle
-     nettement séparé de --dmg-fire. #148fbb (et non #0f6b8c, qui échouait à 2,78:1 sur ce fond). */
-  --dmg-earth: #148fbb;
-  /* Canal Recrutement : même vert que l'ancienne couleur de victoire (#2ecc71) — décalé vers le
-     même bleu de remplacement pour rester cohérent avec la correction victoire/défaite ci-dessus. */
-  --channel-recrutement: #3391ff;
-}
-/* Rareté d'objet (voir .rarity-xxx, styles.css plus haut) : sélecteur combiné (ancêtre [data-
-   colorblind] + classe de rareté sur l'élément visé) plutôt qu'un jeton :root, ces couleurs sont
-   posées directement sur l'élément concerné (loot, tuile de suivi...), pas sur --rarity-color au
-   niveau racine. Mapping complet fourni par l'utilisateur (toutes les raretés, pas seulement les
-   deux jugées ambiguës dans une première passe) — appliqué SANS distinction de thème, contrairement
-   aux autres teintes de substitution ci-dessus (--btn-active-vert/rouge, --dmg-earth, --channel-
-   recrutement, dédoublées clair/sombre juste en dessous) : une seule valeur par rareté pour les 2 thèmes, cohérent
-   avec .rarity-xxx lui-même (déjà identique clair/sombre hors mode daltonien, voir plus haut) — pas
-   de bloc `[data-theme='light']` séparé à tenir à jour pour ces 7 couleurs. */
-:root[data-colorblind='redGreen'] .rarity-common {
-  --rarity-color: #ffffff;
-}
-:root[data-colorblind='redGreen'] .rarity-rare {
-  --rarity-color: #12ff89;
-}
-:root[data-colorblind='redGreen'] .rarity-mythical {
-  --rarity-color: #e27a00;
-}
-:root[data-colorblind='redGreen'] .rarity-legendary {
-  --rarity-color: #d8ea00;
-}
-:root[data-colorblind='redGreen'] .rarity-relic {
-  --rarity-color: #a35eff;
-}
-:root[data-colorblind='redGreen'] .rarity-memory {
-  --rarity-color: #16aaff;
-}
-:root[data-colorblind='redGreen'] .rarity-epic {
-  --rarity-color: #ff5ebc;
-}
-:root[data-colorblind='tritanopia'] {
-  /* Dégâts Eau : cyan décalé vers un bleu plus franc, moins susceptible d'être lu comme un vert
-     sur l'axe bleu-jaune propre à la tritanopie. */
-  --dmg-water: #1f9fd9;
-  /* Dégâts Lumière + canal Commerce (même or) : décalés vers l'ambre, à l'écart du jaune pur
-     (risque de confusion avec le violet/rose sur cet axe). */
-  --dmg-light: #ffb703;
-  --channel-commerce: #ffb703;
-}
-/* Rareté d'objet, profil tritanopie (même principe que le bloc redGreen ci-dessus — sélecteur
-   combiné, pas de jeton :root). Simulation de l'axe bleu-jaune : "rare" (vert) devient quasi
-   indiscernable de "mémoire" (bleu, tous deux virent au cyan) et "épique" (rose) de "mythique"
-   (orange, tous deux virent au corail) — les deux seules paires concernées, les autres raretés
-   restent suffisamment séparées. "rare" décalé vers un vert-pomme (reste net du cyan de
-   "mémoire" après simulation, contrairement à un vert plus pur/froid) ; "épique" décalé vers un
-   magenta-violet (reste net du corail de "mythique", contrairement au rose d'origine). */
-:root[data-colorblind='tritanopia'] .rarity-rare {
-  --rarity-color: #3fb818;
-}
-:root[data-colorblind='tritanopia'] .rarity-epic {
-  --rarity-color: #c026d3;
-}
-
-/* --- Mêmes profils, en thème clair (fonds ~blancs des 4 variantes) --- */
-:root[data-theme='light'][data-colorblind='redGreen'] {
-  --btn-active-green: #006dee;
-  --btn-active-red: #b45b17;
-  --highlight-green: rgba(0, 109, 238, 0.14);
-  --highlight-green-border: #006dee;
-  --dmg-earth: #0f6b8c;
-  --channel-recrutement: #0067e0;
-}
-/* Pas de bloc rareté ici : le mapping redGreen (.rarity-xxx ci-dessus) est volontairement le même
-   sur les 2 thèmes, voir le commentaire au niveau du bloc sombre. */
-:root[data-theme='light'][data-colorblind='tritanopia'] {
-  --dmg-water: #187ba8;
-  --dmg-light: #976c00;
-  --channel-commerce: #926800;
-}
-/* Rareté (tritanopie) : mêmes teintes que le bloc sombre ci-dessus, assombries pour rester
-   lisibles sur le panneau blanc (--rarity-color n'est pas une couleur de texte, jamais soumise à
-   la barre AA 4.5:1, mais reste trop pâle telle quelle sur un panneau proche du blanc). Contrairement
-   au mapping redGreen ci-dessus (fourni tel quel par l'utilisateur, volontairement identique aux 2
-   thèmes), ces 2 teintes tritanopie restent calculées par Claude — donc toujours dédoublées par
-   thème comme le reste de ce fichier. */
-:root[data-theme='light'][data-colorblind='tritanopia'] .rarity-rare {
-  --rarity-color: #2c8111;
-}
-:root[data-theme='light'][data-colorblind='tritanopia'] .rarity-epic {
-  --rarity-color: #7d1989;
-}
-
-/* --- Couleurs des éléments de dégâts --- */
-.dmg-fire {
-  color: var(--dmg-fire);
-}
-.dmg-air {
-  color: var(--dmg-air);
-}
-.dmg-earth {
-  color: var(--dmg-earth);
-}
-.dmg-water {
-  color: var(--dmg-water);
-}
-.dmg-light {
-  color: var(--dmg-light);
-}
-.dmg-stasis {
-  color: var(--dmg-stasis);
-}
-.dmg-neutre {
-  color: var(--dmg-neutre);
-}
-.dmg-inconnu {
-  color: var(--dmg-inconnu);
-}
-
-.field-group-row {
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-.field-group {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.field-group > .field-label {
-  font-size: 14px;
-  color: var(--text-muted);
-  white-space: nowrap;
-  width: 110px;
-}
-.field-group > .field-input {
-  flex-grow: 1;
-  min-width: 0;
-  cursor: pointer;
-}
-
-.desktop-only {
-  display: flex !important;
-}
-.mobile-only {
+[hidden] {
   display: none !important;
 }
-@media (max-width: 800px) {
-  .desktop-only {
-    display: none !important;
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  .mobile-only {
-    display: flex !important;
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }
 
-/* Anneau de chargement générique (voir `LoadingOverlayComponent`, seul appelant jusqu'ici — rejoint
-   ici dès qu'un 2ᵉ appelant apparaît, voir SessionRecapComponent, plutôt que de dupliquer les mêmes
-   règles localement, voir CLAUDE.md "conventions UI transverses"). Anneau classique (bordure pleine
-   + un quart transparent qui tourne) plutôt qu'un dégradé conique (support navigateur moins
-   universel), coloré `--accent`. Un appelant qui veut une taille différente peut surcharger
-   `width`/`height`/`border-width` localement, la classe ne les impose pas en `!important`. */
-.spinner-ring {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 4px solid color-mix(in srgb, var(--accent) 25%, transparent);
-  border-top-color: var(--accent);
-  animation: spinner-ring-spin 0.8s linear infinite;
+body {
+  margin: 0;
+  background: var(--void);
+  color: var(--fg);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.6;
 }
-@keyframes spinner-ring-spin {
-  to {
-    transform: rotate(360deg);
+
+/* La hauteur suit toujours la largeur : les attributs width/height ne donnent que le ratio. */
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--f-display);
+  text-wrap: balance;
+  margin: 0;
+  line-height: 1.08;
+}
+p {
+  margin: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/* Colonne de lecture ; à partir de 1240 px, la marge gauche laisse la place au rail de rubriques. */
+.wrap {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 1240px) {
+  .wrap {
+    padding-left: max(150px, env(safe-area-inset-left, 0px));
+    max-width: 1320px;
   }
+}
+
+/* Étiquette de rubrique, suivie d'un trait à sa teinte. */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hue);
+}
+.eyebrow::after {
+  content: '';
+  flex: 0 0 48px;
+  height: 1px;
+  background: var(--hue);
+  opacity: 0.6;
+}
+
+/* Cadre HUD : deux équerres aux coins opposés, à la teinte de la rubrique. */
+.hud-frame {
+  position: relative;
+  padding: 10px;
+}
+.hud-frame::before,
+.hud-frame::after {
+  content: '';
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--hue);
+  pointer-events: none;
+}
+.hud-frame::before {
+  left: 0;
+  top: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+.hud-frame::after {
+  right: 0;
+  bottom: 0;
+  border-left: 0;
+  border-top: 0;
+}
+
+/* Fond sombre derrière une capture de l'overlay. */
+.shot-dark {
+  background: #12151a;
+  border: 1px solid #222b36;
+  padding: 12px;
 }

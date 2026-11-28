@@ -1,0 +1,82 @@
+:host {
+  display: contents;
+}
+button {
+  cursor: pointer;
+}
+
+/* Boutons accolés (bascule Drop / Chat). */
+.joined {
+  display: inline-flex;
+  border: 1px solid var(--line);
+}
+.joined button {
+  padding: 8px 18px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+}
+.joined button[aria-pressed='true'] {
+  color: #1a0b00;
+  background: var(--hue);
+}
+
+/* Boutons séparés (onglets de l'historique). */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chips button {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  padding: 7px 12px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+}
+.chips button[aria-pressed='true'] {
+  color: #12081f;
+  background: var(--hue);
+  border-color: var(--hue);
+}
+
+/* Pilules avec icône (choix du système). */
+.pill {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.pill button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 150px;
+  justify-content: center;
+  padding: 11px 22px;
+  border-radius: 999px;
+  background: #11161d;
+  color: var(--fg);
+  border: 1px solid #2a3442;
+  font-family: var(--f-body);
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+.pill img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+.pill button[aria-pressed='true'] {
+  background: rgba(0, 210, 255, 0.12);
+  border-color: var(--cyan);
+  box-shadow:
+    0 0 0 1px rgba(0, 210, 255, 0.4),
+    0 0 24px rgba(0, 210, 255, 0.18);
+}

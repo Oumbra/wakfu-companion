@@ -1,0 +1,309 @@
+<app-section-rail [items]="rail" />
+
+<app-site-header />
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-text">
+        <div>
+          <span class="kicker"><i></i>Le site devient une application</span>
+          <h1>
+            Tout Wakfu Companion, <em><span class="nowrap">par-dessus</span> le jeu.</em>
+          </h1>
+        </div>
+        <div>
+          <p class="lead">
+            Dégâts en direct, suivi du butin, alertes du chat, récap de session et tout votre
+            historique. L'overlay lit <code>wakfu.log</code> sur votre ordinateur et affiche
+            l'essentiel sans quitter la partie. Aucun compte à créer.
+          </p>
+          <div class="cta-row">
+            <a class="btn-hud" href="#telecharger"
+              ><img [src]="logo" alt="" width="26" height="26" />Télécharger l'overlay</a
+            >
+            <span class="cta-note">
+              @if (release.installedSize('windows'); as size) {
+                <b>{{ size }} · </b>
+              }
+              Windows 10/11 · Linux X11</span
+            >
+          </div>
+        </div>
+      </div>
+      <figure class="showcase hud-frame">
+        <div class="shot-full">
+          <img
+            [src]="img.gameOverlay"
+            [attr.srcset]="img.gameOverlay1280 + ' 1280w, ' + img.gameOverlay + ' 2560w'"
+            sizes="(min-width: 1320px) 1150px, 100vw"
+            width="2560"
+            height="1392"
+            fetchpriority="high"
+            alt="Wakfu en plein écran avec l'overlay : récap de session en haut à gauche, objets suivis en haut au centre, compteur de dégâts et sorts du joueur sur la gauche."
+          />
+          <span class="pin" style="--c: var(--leaf); left: 8.9%; top: 9%">1</span>
+          <span class="pin" style="--c: var(--gold); left: 59.4%; top: 4.3%">2</span>
+          <span class="pin" style="--c: var(--cyan); left: 11.2%; top: 34.5%">3</span>
+          <span class="pin" style="--c: var(--violet); left: 11.2%; top: 41.3%">4</span>
+        </div>
+        <figcaption class="legend">
+          <div style="--c: var(--leaf)">
+            <i>1</i><span><b>Récap de session</b>Kamas, XP, combats, challenges et durée.</span>
+          </div>
+          <div style="--c: var(--gold)">
+            <i>2</i><span><b>Objets suivis</b>Comptés à chaque ramassage.</span>
+          </div>
+          <div style="--c: var(--cyan)">
+            <i>3</i><span><b>Compteur de dégâts</b>Alliés ou ennemis, dégâts, soins, armure.</span>
+          </div>
+          <div style="--c: var(--violet)">
+            <i>4</i><span><b>Sorts du joueur</b>Ceux qu'il vient de lancer, dans l'ordre.</span>
+          </div>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="shift" aria-label="Ce qui change">
+    <div class="wrap">
+      <div class="shift-item">
+        <span class="shift-old">Un onglet de navigateur à garder ouvert</span>
+        <span class="shift-new">Une fenêtre au-dessus du jeu</span>
+        <p>Les infos s'affichent là où vous regardez déjà.</p>
+      </div>
+      <div class="shift-item">
+        <span class="shift-old">Se connecter pour télécharger</span>
+        <span class="shift-new">Téléchargement libre</span>
+        <p>Pas d'inscription, pas de code d'appairage.</p>
+      </div>
+      <div class="shift-item">
+        <span class="shift-old">Les pages Historique du site</span>
+        <span class="shift-new">L'historique dans l'overlay</span>
+        <p>Combats, achats, échanges et pactes, sur votre ordinateur.</p>
+      </div>
+    </div>
+  </section>
+
+  <app-feature-section
+    sectionId="combat"
+    hue="var(--cyan)"
+    eyebrow="Combat"
+    title="Le compteur de dégâts,"
+    titleAccent="sur le champ de bataille."
+    text="Chaque coup est compté pendant le combat. Vous voyez qui tape, qui soigne et qui encaisse, tour après tour, sans alt-tab."
+    [specs]="combatSpecs"
+  >
+    <div class="stage">
+      <figure>
+        <div class="shot-dark">
+          <img
+            [src]="img.combatAllies"
+            alt="Compteur côté alliés : Sagittarius Caecus, 16 873 dégâts, et ses deux derniers sorts."
+            width="291"
+            height="302"
+            loading="lazy"
+          />
+        </div>
+        <figcaption>Alliés · dégâts</figcaption>
+      </figure>
+      <figure>
+        <div class="shot-dark">
+          <img
+            [src]="img.combatEnemies"
+            alt="Compteur côté ennemis : Boufette 66, Chef de Guerre Bouftou 44 et 43, Bouftou 20."
+            width="306"
+            height="460"
+            loading="lazy"
+          />
+        </div>
+        <figcaption>Ennemis · dégâts</figcaption>
+      </figure>
+    </div>
+  </app-feature-section>
+
+  <app-feature-section
+    sectionId="suivi"
+    hue="var(--gold)"
+    eyebrow="Butin"
+    title="Le butin,"
+    titleAccent="compté à votre place."
+    text="Épinglez les ressources que vous farmez. L'overlay les compte à chaque ramassage, en montée libre ou en décompte vers un objectif."
+    [specs]="lootSpecs"
+    [alt]="true"
+  >
+    <app-image-zoom
+      [contextSrc]="img.gameOverlay1280"
+      [contextWidth]="1280"
+      [contextHeight]="696"
+      [area]="{ x: 40.6, y: 1.3, width: 18.4, height: 5.9 }"
+      [lensSrc]="img.gameTracker"
+      lensAlt="Cinq objets suivis en jeu, avec leur compteur : 0, 14, 8, 4005 et 1995."
+      [lensWidth]="470"
+      [lensHeight]="82"
+    />
+  </app-feature-section>
+
+  <app-feature-section
+    sectionId="alertes"
+    hue="var(--ember)"
+    eyebrow="Alertes"
+    title="Le drop rare et la bonne affaire"
+    titleAccent="ne passent plus inaperçus."
+    text="Choisissez les objets à surveiller et les mots à guetter dans le chat. Un son se joue et une carte s'affiche par-dessus le jeu."
+    [specs]="alertSpecs"
+  >
+    <div copy-extra class="shot-dark chat-card">
+      <img
+        [src]="img.chatCard"
+        alt="Carte affichée en jeu : recherche « gelano », message d'Huppermage-Bleu en canal Commerce."
+        width="492"
+        height="78"
+        loading="lazy"
+      />
+    </div>
+    <div class="swap">
+      <app-toggle-group
+        ariaLabel="Réglages affichés"
+        [options]="alertTabs"
+        [value]="alertTab()"
+        (valueChange)="alertTab.set($event)"
+      />
+      <img
+        [src]="alertShot().src"
+        [alt]="alertShot().alt"
+        width="762"
+        height="812"
+        loading="lazy"
+      />
+    </div>
+  </app-feature-section>
+
+  <app-feature-section
+    sectionId="recap"
+    hue="var(--leaf)"
+    eyebrow="Récap"
+    title="Votre session"
+    titleAccent="en un coup d'œil."
+    text="Kamas gagnés, expérience, combats remportés, challenges réussis et temps de jeu. Le récap se remet à zéro quand vous le décidez."
+    [alt]="true"
+  >
+    <div class="recap-board">
+      <app-image-zoom
+        [contextSrc]="img.gameOverlay1280"
+        [contextWidth]="1280"
+        [contextHeight]="696"
+        [area]="{ x: 0, y: 5, width: 8.7, height: 7.8 }"
+        [lensSrc]="img.gameRecap"
+        lensAlt="Récap en jeu : 0 kamas, +358 462 XP, 3 victoires 0 défaite, 4 challenges réussis 2 ratés, 5 min 08 s."
+        [lensWidth]="333"
+        [lensHeight]="162"
+      />
+      <div class="stat-line">
+        <span class="stat-chip">kamas <b>0</b></span>
+        <span class="stat-chip">XP <b>+358 462</b></span>
+        <span class="stat-chip">combats <b>3 – 0</b></span>
+        <span class="stat-chip">challenges <b>4 – 2</b></span>
+        <span class="stat-chip">durée <b>00:05:08</b></span>
+      </div>
+    </div>
+  </app-feature-section>
+
+  <app-feature-section
+    sectionId="historique"
+    hue="var(--violet)"
+    eyebrow="Historique"
+    title="Tout votre historique,"
+    titleAccent="dans une fenêtre à part."
+    text="Les pages Historique du site s'installent avec l'overlay. Elles s'ouvrent dans leur propre fenêtre, à côté du jeu, et vos données restent sur votre ordinateur."
+  >
+    <div copy-extra class="history-tabs">
+      <app-toggle-group
+        variant="chips"
+        ariaLabel="Onglets de l'historique"
+        [options]="historyTabs"
+        [value]="historyTab()"
+        (valueChange)="historyTab.set($event)"
+      />
+      <p class="tab-text" aria-live="polite">{{ historyShot().text }}</p>
+    </div>
+    <div class="hud-frame history-shot">
+      <img [src]="historyShot().src" [alt]="historyShot().alt" width="1280" height="1440" />
+    </div>
+  </app-feature-section>
+
+  <section class="rub-full" id="quotidien">
+    <div class="wrap">
+      <span class="eyebrow">Au quotidien</span>
+      <h2>Pensé pour jouer, <span>pas pour être réglé.</span></h2>
+      <div class="perks">
+        <div class="perk">
+          <h3>Les clics passent au jeu</h3>
+          <p>L'overlay laisse traverser la souris. Un œil le masque ou le rend cliquable.</p>
+        </div>
+        <div class="perk">
+          <kbd>F1 · F2</kbd>
+          <h3>Multicompte</h3>
+          <p>
+            Inviter et suivre l'autre personnage en une touche. Une notification vous prévient quand
+            c'est au tour d'un autre compte.
+          </p>
+        </div>
+        <div class="perk">
+          <kbd>Ctrl ⇧ S</kbd>
+          <h3>Raccourcis clavier</h3>
+          <p>
+            Ouvrir l'historique, passer en mode interactif, alterner alliés et ennemis : tout se
+            fait au clavier, et tout se reconfigure.
+          </p>
+        </div>
+        <div class="perk">
+          <h3>Rien ne quitte votre PC</h3>
+          <p><code>wakfu.log</code> est lu sur place. Aucun envoi de fichier.</p>
+        </div>
+        <div class="perk">
+          <h3>Toujours à jour</h3>
+          <p>Les nouvelles versions s'installent seules au démarrage suivant.</p>
+        </div>
+        <div class="perk">
+          <h3>Léger</h3>
+          <p>Un seul fichier, natif, sans navigateur embarqué.</p>
+        </div>
+      </div>
+      <div class="steps" aria-label="Mise en route">
+        <div class="step">
+          <h3>Téléchargez</h3>
+          <p>Un fichier pour Windows, une commande pour Linux.</p>
+        </div>
+        <div class="step">
+          <h3>Lancez</h3>
+          <p>L'overlay trouve la fenêtre du jeu et son journal tout seul.</p>
+        </div>
+        <div class="step">
+          <h3>Jouez</h3>
+          <p>Le premier combat s'affiche dès le premier coup.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dl" id="telecharger">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Télécharger</span>
+        <h2>Installez l'overlay. <span>C'est tout.</span></h2>
+        <p class="dl-intro">
+          Une petite application à télécharger sur votre ordinateur, qui affiche le compteur de
+          dégâts, votre suivi et votre historique directement par-dessus le jeu.
+        </p>
+        <div class="req">
+          <span><b>Windows</b> 10 ou 11, rien à installer.</span>
+          <span><b>Linux</b> session X11 ou XWayland, Steam Deck en mode Bureau.</span>
+        </div>
+      </div>
+      <app-overlay-download />
+    </div>
+  </section>
+</main>
+
+<app-site-footer />

@@ -1,43 +1,126 @@
 <button
   type="button"
-  class="privacy-pill"
+  class="pill"
   [attr.aria-expanded]="open()"
-  [attr.aria-controls]="panelId"
+  aria-controls="privacy-panel"
   (click)="toggle()"
 >
-  <span class="privacy-pill-icon"
-    ><app-icon name="shield-check" [size]="13" [strokeWidth]="2"
-  /></span>
-  <span>{{ 'footer.privacyCommitments.pill' | t }}</span>
-  <span class="privacy-pill-caret" [class.open]="open()">
-    <app-icon name="chevron-left" [size]="11" [strokeWidth]="2.4" />
+  <span class="ico">
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  </span>
+  <span>Vie privée : nos engagements</span>
+  <span class="caret">
+    <svg
+      width="11"
+      height="11"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m15 18-6-6 6-6" />
+    </svg>
   </span>
 </button>
-
-@if (open()) {
-  <div
-    [id]="panelId"
-    class="privacy-panel"
-    role="region"
-    [attr.aria-label]="'footer.privacyCommitments.title' | t"
-    (appEscapeClose)="close()"
-  >
-    <h2 class="privacy-panel-title">{{ 'footer.privacyCommitments.title' | t }}</h2>
-    <ul class="privacy-panel-list">
-      @for (commitment of commitments; track commitment.icon) {
-        <li>
-          <span class="privacy-panel-icon">
-            <app-icon [name]="commitment.icon" [size]="14" [strokeWidth]="2" />
-          </span>
-          <div>
-            <strong>{{ commitment.titleKey | t }}</strong>
-            <span class="privacy-panel-body">{{ commitment.bodyKey | t }}</span>
-          </div>
-        </li>
-      }
-    </ul>
-    <button type="button" class="privacy-panel-link" (click)="readPolicy()">
-      {{ 'footer.privacyCommitments.readPolicy' | t }}
-    </button>
-  </div>
-}
+<div
+  class="panel"
+  id="privacy-panel"
+  role="region"
+  aria-label="Ce que Wakfu Companion fait de vos données"
+  [hidden]="!open()"
+>
+  <h2>Ce que Wakfu Companion fait de vos données</h2>
+  <ul>
+    <li>
+      <span class="ico">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M9.9 4.2A10 10 0 0 1 12 4c7 0 10 8 10 8a17 17 0 0 1-2.2 3.4M6.6 6.6A17 17 0 0 0 2 12s3 8 10 8a10 10 0 0 0 5.4-1.6"
+          />
+          <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+          <path d="m2 2 20 20" />
+        </svg>
+      </span>
+      <div>
+        <strong>Aucun traceur</strong>
+        <span class="body"
+          >Ni publicité, ni mesure d'audience : les seuls cookies servent au fonctionnement du
+          site.</span
+        >
+      </div>
+    </li>
+    <li>
+      <span class="ico">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+        </svg>
+      </span>
+      <div>
+        <strong>Sans compte</strong>
+        <span class="body"
+          >L'overlay garde vos données sur votre ordinateur. Le fichier wakfu.log n'est jamais
+          envoyé.</span
+        >
+      </div>
+    </li>
+    <li>
+      <span class="ico">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+        </svg>
+      </span>
+      <div>
+        <strong>Suppression complète</strong>
+        <span class="body">Un bouton de l'overlay efface toutes ses données, à tout moment.</span>
+      </div>
+    </li>
+  </ul>
+  <a class="read" routerLink="/privacy-policy">Lire la politique de confidentialité ›</a>
+</div>

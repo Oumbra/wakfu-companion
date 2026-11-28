@@ -1,10 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { ApiClientService } from '../api/api-client.service';
-import { AuthService } from '../auth/auth.service';
 import { detectClientOs, type ClientOs } from '../utils/client-os.util';
-import { LogFileAccessService } from './log-file-access.service';
-import { OverlayConflictService } from './overlay-conflict.service';
-import { PersistenceService } from './persistence.service';
 
 /** Plateformes pour lesquelles l'overlay de bureau est publié. */
 export type OverlayPlatform = 'windows' | 'linux';
@@ -17,56 +13,45 @@ export interface OverlayReleaseSummary {
   platforms: Partial<Record<OverlayPlatform, { size: number; installedSize: number }>>;
 }
 
-/** Clé `localStorage` (donnée locale non synchronisée) : bannière d'annonce de l'overlay fermée. */
-const ANNOUNCEMENT_DISMISSED_KEY = 'overlayAnnouncementDismissed';
-
 /** Script d'installation Linux, fichier statique du site (`public/overlay/install-linux.sh`). */
 const LINUX_INSTALL_SCRIPT_PATH = '/overlay/install-linux.sh';
 
+const BYTES_PER_MB = 1024 * 1024;
+
 /**
- * Téléchargement de l'overlay de bureau depuis le site : système du visiteur, dernière version
- * publiée (lue côté serveur dans le manifeste des Releases GitHub, voir
- * `functions/api/v1/overlay/latest.ts`) et bannière d'annonce affichée aux utilisateurs connectés
- * (`OverlayAnnouncementComponent`) jusqu'à ce qu'ils la ferment ou téléchargent l'overlay.
+ * Dernière version publiée de l'overlay (lue côté serveur dans le manifeste des Releases GitHub,
+ * voir `functions/api/v1/overlay/latest.ts`) et liens de téléchargement.
  *
- * Le binaire lui-même n'est jamais chargé par un `fetch` : le bouton est un lien vers
+ * Le binaire n'est jamais chargé par un `fetch` : le bouton est un lien vers
  * `/api/v1/overlay/download/{plateforme}`, que le navigateur télécharge directement.
  */
 @Injectable({ providedIn: 'root' })
 export class OverlayReleaseService {
   private readonly api = inject(ApiClientService);
-  private readonly auth = inject(AuthService);
-  private readonly persistence = inject(PersistenceService);
-  private readonly logFileAccess = inject(LogFileAccessService);
-  private readonly overlayConflict = inject(OverlayConflictService);
 
   /** Système détecté au chargement de la page. */
   readonly clientOs: ClientOs = detectClientOs(
-    navigator as Navigator & {
-      userAgentData?: { platform?: string; mobile?: boolean };
-    },
+    navigator as Navigator & { userAgentData?: { platform?: string; mobile?: boolean } },
   );
 
   readonly release = signal<OverlayReleaseSummary | null>(null);
   readonly releaseState = signal<'idle' | 'loading' | 'ready' | 'error'>('idle');
 
-  private readonly announcementDismissed = signal(this.readDismissed());
+  /** « v0.141.3 », ou `null` tant que la version n'est pas connue. */
+  readonly shortVersion = computed(() => {
+    const release = this.release();
+    return release ? `v${release.version}` : null;
+  });
 
-  /**
-   * Bannière d'annonce : connecté, sur un système où l'overlay tourne, pas encore fermée — et
-   * `wakfu.log` connecté : la bannière mène à l'onglet Connexion du profil, page que
-   * `fileConnectedGuard` réserve à ce cas (le bouton profil de l'en-tête est lui aussi masqué avant).
-   * Jamais pour un compte qui a déjà un overlay appairé : attend la réponse de la vérification
-   * (`OverlayConflictService.pairedOverlay` à `false`) pour ne pas apparaître un instant à tort.
-   */
-  readonly showAnnouncement = computed(
-    () =>
-      this.auth.isAuthenticated() &&
-      this.logFileAccess.status() === 'connected' &&
-      !this.announcementDismissed() &&
-      this.overlayConflict.pairedOverlay() === false &&
-      (this.clientOs === 'windows' || this.clientOs === 'linux'),
-  );
+  /** « Version 0.141.3 du 28 novembre 2026 », ou `null` tant que la version n'est pas connue. */
+  readonly versionLabel = computed(() => {
+    const release = this.release();
+    if (!release) return null;
+    const date = release.publishedAt
+      ? new Date(release.publishedAt).toLocaleDateString('fr-FR', { dateStyle: 'long' })
+      : null;
+    return `Version ${release.version}${date ? ` du ${date}` : ''}`;
+  });
 
   readonly linuxInstallScriptPath = LINUX_INSTALL_SCRIPT_PATH;
 
@@ -75,6 +60,12 @@ export class OverlayReleaseService {
 
   downloadUrl(platform: OverlayPlatform): string {
     return `/api/v1/overlay/download/${platform}`;
+  }
+
+  /** Taille une fois installé, en mégaoctets arrondis (« 30 Mo »), ou `null` si inconnue. */
+  installedSize(platform: OverlayPlatform): string | null {
+    const bytes = this.release()?.platforms[platform]?.installedSize;
+    return bytes ? `${Math.round(bytes / BYTES_PER_MB)} Mo` : null;
   }
 
   /** Charge la dernière version publiée (une seule fois ; réessaie après un échec). */
@@ -90,23 +81,6 @@ export class OverlayReleaseService {
       this.releaseState.set('ready');
     } else {
       this.releaseState.set('error');
-    }
-  }
-
-  dismissAnnouncement(): void {
-    this.announcementDismissed.set(true);
-    try {
-      this.persistence.setJson(ANNOUNCEMENT_DISMISSED_KEY, true);
-    } catch {
-      // Stockage indisponible : la bannière reviendra au prochain chargement, sans gravité.
-    }
-  }
-
-  private readDismissed(): boolean {
-    try {
-      return this.persistence.getJson<boolean>(ANNOUNCEMENT_DISMISSED_KEY) === true;
-    } catch {
-      return false;
     }
   }
 }
