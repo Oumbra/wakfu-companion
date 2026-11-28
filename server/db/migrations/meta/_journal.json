@@ -281,6 +281,13 @@
       "when": 1790188172741,
       "tag": "0039_native_pairing_claimed_user",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1795883054858,
+      "tag": "0040_history_imported",
+      "breakpoints": true
     }
   ]
 }

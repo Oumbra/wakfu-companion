@@ -57,6 +57,14 @@ export const HISTORY_WRITE_BYTES_RULE: RateLimitRule = {
 export const HISTORY_WRITE_RULE: RateLimitRule = { limit: 600, windowMs: MAX_RATE_LIMIT_WINDOW_MS };
 /** Agrégat par période (`GET /history/stats`). */
 export const HISTORY_STATS_RULE: RateLimitRule = { limit: 120, windowMs: MAX_RATE_LIMIT_WINDOW_MS };
+/**
+ * Confirmation de fin d'import par l'overlay (`POST /history/imported`) : un appel par import
+ * complet, la limite ne sert qu'à borner un client qui bouclerait.
+ */
+export const HISTORY_IMPORTED_RULE: RateLimitRule = {
+  limit: 30,
+  windowMs: MAX_RATE_LIMIT_WINDOW_MS,
+};
 /** Écritures de configuration (`PATCH`/`PUT /settings`). */
 export const SETTINGS_WRITE_RULE: RateLimitRule = {
   limit: 600,
@@ -64,12 +72,13 @@ export const SETTINGS_WRITE_RULE: RateLimitRule = {
 };
 
 export type UserLimitedAction =
-  'history:write' | 'history:write-bytes' | 'history:stats' | 'settings:write';
+  'history:write' | 'history:write-bytes' | 'history:stats' | 'history:imported' | 'settings:write';
 
 const RULE_BY_ACTION: Record<UserLimitedAction, RateLimitRule> = {
   'history:write': HISTORY_WRITE_RULE,
   'history:write-bytes': HISTORY_WRITE_BYTES_RULE,
   'history:stats': HISTORY_STATS_RULE,
+  'history:imported': HISTORY_IMPORTED_RULE,
   'settings:write': SETTINGS_WRITE_RULE,
 };
 

@@ -65,6 +65,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       displayName: user.displayName,
       createdAt: user.createdAt.toISOString(),
       lastSeenAt: user.lastSeenAt.toISOString(),
+      // Historique récupéré par l'overlay avant l'arrêt du service (politique §1.2).
+      historyImported: user.historyImported,
     },
     identities: identityRows.map((identity) => ({
       provider: identity.provider,
