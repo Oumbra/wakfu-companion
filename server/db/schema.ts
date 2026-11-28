@@ -392,6 +392,14 @@ export const users = pgTable(
      * production de la règle, pas de la dernière connexion antérieure.
      */
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+    /**
+     * L'overlay a récupéré l'historique en ligne de ce compte (combats, achats,
+     * échanges, pactes) et l'a confirmé par `POST /api/v1/history/imported`.
+     * Suivi de la migration vers l'overlay 100 % local avant l'arrêt du service :
+     * sert UNIQUEMENT à prévenir par e-mail les comptes qui ne l'ont pas fait
+     * (politique de confidentialité §1.2). Supprimé avec le compte.
+     */
+    historyImported: boolean('history_imported').notNull().default(false),
   },
   (table) => [
     uniqueIndex('users_email_key').on(table.email),

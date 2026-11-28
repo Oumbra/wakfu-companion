@@ -150,6 +150,15 @@ export function createDbAuthStore(db: Db): AuthStore {
       await db.update(users).set(patch).where(eq(users.id, userId));
     },
 
+    async markHistoryImported(userId) {
+      // Filtre sur `history_imported = false` : un rappel (import rejoué) n'écrit rien, donc ne
+      // laisse pas de version morte MVCC à chaque passage.
+      await db
+        .update(users)
+        .set({ historyImported: true })
+        .where(and(eq(users.id, userId), eq(users.historyImported, false)));
+    },
+
     async deleteUser(userId) {
       // Les identités et sessions partent en cascade (ON DELETE CASCADE) : la
       // suppression d'un compte doit avoir un effet réel.
