@@ -35,6 +35,7 @@ interface ShotTab extends ToggleOption {
 }
 
 const RAIL: readonly RailItem[] = [
+  { id: 'accueil', label: 'Accueil', color: 'var(--fg)' },
   { id: 'combat', label: 'Combat', color: 'var(--cyan)' },
   { id: 'suivi', label: 'Butin', color: 'var(--gold)' },
   { id: 'alertes', label: 'Alertes', color: 'var(--ember)' },

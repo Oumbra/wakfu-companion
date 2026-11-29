@@ -104,14 +104,25 @@ export interface SettingsPairTab {
       font-size: 0.95rem;
       max-width: 64ch;
     }
+    /* Le trait occupe la colonne du milieu ; chaque capture se colle à lui, à la même distance
+       des deux côtés, quelle que soit sa largeur. */
     .pair {
       display: grid;
-      grid-template-columns: minmax(0, 0.8fr) 56px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
       align-items: center;
-      gap: 0;
+      column-gap: 28px;
+    }
+    .pair > .result {
+      justify-self: end;
+    }
+    .pair > .setting {
+      justify-self: start;
     }
     .pair.solo {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .pair.solo > .setting {
+      justify-self: center;
     }
     figure {
       margin: 0;
@@ -140,7 +151,8 @@ export interface SettingsPairTab {
     .setting .frame {
       position: relative;
       overflow: hidden;
-      width: min(100%, 460px);
+      width: 460px;
+      max-width: 100%;
     }
     .setting img {
       display: block;
@@ -178,6 +190,10 @@ export interface SettingsPairTab {
       .pair {
         grid-template-columns: minmax(0, 1fr);
         gap: 22px;
+      }
+      .pair > .result,
+      .pair > .setting {
+        justify-self: center;
       }
       .link {
         width: 2px;
