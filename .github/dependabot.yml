@@ -16,6 +16,10 @@
 #   (supprimer leurs entrées de package-lock.json puis `npm run install:ci`, sinon npm reste
 #   bloqué sur l'ancien jeu de pairs), `overrides` pour une sous-dépendance figée ; les PR se
 #   ferment seules au push suivant.
+# - npm 10.9.8 peut planter en régénérant le lockfile (« Cannot read properties of null (reading
+#   'edgesOut') », 2026-11-29, même dans un dossier vide) : générer le lockfile avec
+#   `npx npm@11 install --package-lock-only` dans une copie, puis vérifier qu'il passe
+#   `npx npm@10.9.8 ci` (version de la CI) avant de le reporter dans le dépôt.
 # - Préfixes Conventional Commits `chore`/`ci` : aucun bump de version (voir
 #   .claude/rules/versioning.md — de toute façon, le hook post-commit ne tourne pas sur un commit
 #   créé par GitHub).
