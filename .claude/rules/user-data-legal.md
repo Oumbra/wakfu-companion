@@ -18,7 +18,10 @@ Portée : données des anciens comptes, API restante, purges RGPD et textes lég
   trades,pacts}`, `POST /history/imported` (colonne `users.history_imported`), `GET /settings`
   (lecture seule : les overlays installés avant le 2026-11-29 y valident leur jeton, l'overlay à
   jour y copie une fois roster, profil d'alertes et recherches de chat), plus
-  `overlay/latest`, `overlay/download/[platform]` (public) et `health`.
+  `overlay/latest` et `overlay/download/[platform]` (publics).
+- Une seule base : la production. La preview (`claude/dev`) n'a plus ni base, ni OAuth, ni secret
+  applicatif depuis le 2026-11-29 : `/pair` et les routes d'auth et d'historique ne se testent plus
+  qu'en local (`npm start`).
 - **Ne jamais modifier le schéma ni les migrations** (`server/db/`) pendant cette période : la
   base de production reste celle des comptes à migrer. Aucun script n'est à lancer sur la base
   sans demande explicite.

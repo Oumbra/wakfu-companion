@@ -71,8 +71,8 @@ jobs:
           npm ci --ignore-scripts
           npm rebuild esbuild
 
-      # Base de PRODUCTION (même secret que deploy-main.yml). La branche Neon de preview n'a pas
-      # de purge planifiée : ses données sont de test et sa branche est recréée à volonté.
+      # Base de PRODUCTION (même secret que deploy-main.yml), la seule depuis le 2026-11-29 : la
+      # preview n'a plus de base.
       - name: Run retention purges (production)
         run: npx tsx server/import/run-retention-purges.ts
         env:

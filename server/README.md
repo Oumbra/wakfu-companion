@@ -13,13 +13,20 @@ garde ses données sur l'ordinateur du joueur. Le serveur ne sert plus qu'à deu
   (`auth/native/{pairing,pair,claim,poll,session}`), lecture paginée
   `GET /history/{fights,purchases,trades,pacts}`, `POST /history/imported` et `GET /settings` en
   lecture seule (validation du jeton des overlays installés avant le 2026-11-29, copie unique des
-  anciens réglages dans l'overlay à jour). Plus `GET /health`.
+  anciens réglages dans l'overlay à jour).
 
 Supprimés le 2026-11-29 : écriture de l'historique (`POST`/`DELETE` sur `/history/*`,
 `history/stats`), écriture des réglages (`PATCH`/`PUT /settings`), catalogue (`catalog/*`, `items`, `monsters`,
 `monster-families`, `monster-loot`, `dungeons`, `game-servers`), relais d'icônes (`icons`), jeton
 d'application (`app/token`), gestion du compte (`auth/{logout,sessions,account,export}`) et
-Turnstile, ainsi que les scripts d'import du catalogue et de rattrapage.
+Turnstile, ainsi que les scripts d'import du catalogue et de rattrapage, et `GET /health` (appelé
+par aucun workflow ni par l'overlay).
+
+**Une seule base, la production.** L'environnement de preview (`claude/dev`) n'a plus de branche
+Neon, d'applications OAuth ni de secret applicatif : il sert l'accueil, les pages légales et les
+routes `overlay/*`, qui n'en ont pas besoin. `/pair` et les routes d'auth et d'historique y
+répondent en erreur ; elles se testent en local. Les sections ci-dessous qui décrivent la branche
+Neon de preview et les secrets `*_PREVIEW` sont historiques.
 
 **Le schéma et les migrations (`server/db/`) restent inchangés** pendant la période de
 récupération : la base de production est celle des comptes à migrer. Les purges RGPD planifiées

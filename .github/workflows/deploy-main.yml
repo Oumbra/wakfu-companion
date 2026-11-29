@@ -85,9 +85,9 @@ jobs:
           npm rebuild esbuild workerd
 
 
-      # Branche Neon de PRODUCTION (voir server/README.md) : DATABASE_URL,
-      # secret distinct de DATABASE_URL_PREVIEW (utilisé par la preview, voir
-      # deploy-preview.yml). Migrations jouées AVANT le build/déploiement du front.
+      # Branche Neon de PRODUCTION (voir server/README.md), seule base depuis le
+      # 2026-11-29 (la preview n'en a plus). Migrations jouées AVANT le
+      # build/déploiement du front.
       - name: Run DB migrations (production)
         run: npm run db:migrate
         env:
