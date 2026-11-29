@@ -12,10 +12,13 @@ import { LegalLayoutComponent } from '../../shared/legal-layout/legal-layout.com
       <p>
         Les présentes conditions générales d'utilisation (CGU) régissent l'usage de Wakfu Companion
         : un overlay de bureau gratuit pour Windows et Linux (ci-après « l'overlay »), développé à
-        titre personnel et non lucratif, sans lien avec Ankama, publié sous licence MIT sur
-        github.com/Oumbra/wakfu-companion-overlay, et le site wakfu-companion.com qui le présente et
-        le distribue. En utilisant l'overlay ou le site, vous acceptez les présentes CGU ainsi que
-        la <a routerLink="/privacy-policy">politique de confidentialité</a>.
+        titre personnel et non lucratif, sans lien avec Ankama, publié sous licence MIT dans le
+        dépôt GitHub
+        <a href="https://github.com/Oumbra/wakfu-companion-overlay" target="_blank" rel="noopener"
+          >Wakfu Companion Overlay</a
+        >, et le site wakfu-companion.com qui le présente et le distribue. En utilisant l'overlay ou
+        le site, vous acceptez les présentes CGU ainsi que la
+        <a routerLink="/privacy-policy">politique de confidentialité</a>.
       </p>
 
       <h2>2. Description du service et position vis-à-vis d'Ankama</h2>

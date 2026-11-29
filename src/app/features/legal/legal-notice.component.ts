@@ -22,10 +22,18 @@ import { LegalLayoutComponent } from '../../shared/legal-layout/legal-layout.com
       <p>
         L'overlay et ses mises à jour sont publiés sur <b>GitHub</b>, service de GitHub, Inc. (88
         Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis), dans les Releases du dépôt
-        public github.com/Oumbra/wakfu-companion-overlay. Les images du jeu affichées par l'overlay
-        proviennent du projet communautaire <b>wakassets</b> (vertylo.github.io/wakassets) et, pour
-        celles que ce projet ne fournit pas, du CDN de l'overlay
-        (oumbra.github.io/wakfu-companion-overlay), tous deux hébergés par GitHub Pages.
+        public
+        <a href="https://github.com/Oumbra/wakfu-companion-overlay" target="_blank" rel="noopener"
+          >Wakfu Companion Overlay</a
+        >. Les images du jeu affichées par l'overlay proviennent du projet communautaire
+        <a href="https://github.com/Vertylo/wakassets" target="_blank" rel="noopener">wakassets</a>
+        et, pour celles que ce projet ne fournit pas, du
+        <a
+          href="https://github.com/Oumbra/wakfu-companion-overlay/tree/main/cdn"
+          target="_blank"
+          rel="noopener"
+          >CDN de l'overlay</a
+        >, tous deux hébergés par GitHub Pages.
       </p>
       <p>
         Jusqu'à la fin de la période de récupération de l'historique (janvier 2027), les données des
@@ -58,16 +66,26 @@ import { LegalLayoutComponent } from '../../shared/legal-layout/legal-layout.com
 
       <h2>4. Code source</h2>
       <p>
-        Le code de l'overlay est publié sous licence MIT sur
-        github.com/Oumbra/wakfu-companion-overlay, celui du site sur
-        github.com/oumbra/wakfu-companion.
+        Le code de l'overlay est publié sous licence MIT dans le dépôt GitHub
+        <a href="https://github.com/Oumbra/wakfu-companion-overlay" target="_blank" rel="noopener"
+          >Wakfu Companion Overlay</a
+        >, celui du site dans le dépôt
+        <a href="https://github.com/Oumbra/wakfu-companion" target="_blank" rel="noopener"
+          >Wakfu Companion</a
+        >.
       </p>
 
       <h2>5. Contact</h2>
       <p>
         Pour toute question relative à ces mentions légales, écrivez à
         <a href="mailto:contact@wakfu-companion.com">contact&#64;wakfu-companion.com</a> ou ouvrez
-        une issue sur l'un des dépôts GitHub.
+        une
+        <a
+          href="https://github.com/Oumbra/wakfu-companion-overlay/issues"
+          target="_blank"
+          rel="noopener"
+          >issue sur GitHub</a
+        >.
       </p>
     </app-legal-layout>
   `,

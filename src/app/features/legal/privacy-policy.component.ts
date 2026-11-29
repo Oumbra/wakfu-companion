@@ -82,8 +82,18 @@ import { LegalLayoutComponent } from '../../shared/legal-layout/legal-layout.com
         </li>
         <li>
           pour afficher une image du jeu qu'il n'a pas encore en cache, le projet communautaire
-          wakassets (vertylo.github.io) puis, à défaut, le CDN de l'overlay (oumbra.github.io), tous
-          deux hébergés par GitHub Pages. Chaque image n'est téléchargée qu'une fois.
+          <a href="https://github.com/Vertylo/wakassets" target="_blank" rel="noopener"
+            >wakassets</a
+          >
+          (vertylo.github.io) puis, à défaut, le
+          <a
+            href="https://github.com/Oumbra/wakfu-companion-overlay/tree/main/cdn"
+            target="_blank"
+            rel="noopener"
+            >CDN de l'overlay</a
+          >
+          (oumbra.github.io), tous deux hébergés par GitHub Pages. Chaque image n'est téléchargée
+          qu'une fois.
         </li>
       </ul>
       <p>
@@ -217,9 +227,15 @@ import { LegalLayoutComponent } from '../../shared/legal-layout/legal-layout.com
       <p>
         Pour toute question relative à cette politique de confidentialité, écrivez à
         <a href="mailto:contact@wakfu-companion.com">contact&#64;wakfu-companion.com</a> ou ouvrez
-        une issue sur github.com/Oumbra/wakfu-companion-overlay. Vous pouvez aussi introduire une
-        réclamation auprès de la Commission nationale de l'informatique et des libertés (CNIL),
-        l'autorité de contrôle française, sur www.cnil.fr. Voir aussi les
+        une
+        <a
+          href="https://github.com/Oumbra/wakfu-companion-overlay/issues"
+          target="_blank"
+          rel="noopener"
+          >issue sur GitHub</a
+        >. Vous pouvez aussi introduire une réclamation auprès de la Commission nationale de
+        l'informatique et des libertés (CNIL), l'autorité de contrôle française, sur
+        <a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>. Voir aussi les
         <a routerLink="/terms-of-service">conditions d'utilisation</a>.
       </p>
     </app-legal-layout>

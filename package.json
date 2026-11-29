@@ -1,6 +1,6 @@
 {
   "name": "wakfu-companion",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "scripts": {
     "ng": "ng",
     "docs:pdf": "node tools/markdown-to-pdf.mjs",
