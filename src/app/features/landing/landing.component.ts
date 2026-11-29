@@ -111,72 +111,67 @@ const MODULES: readonly { label: string; detail: string }[] = [
   { label: 'Sons', detail: 'Coupés ou au volume choisi' },
 ];
 
+/** Les trois panneaux déplaçables, avec les numéros et couleurs de la légende du haut de page. */
+const PANELS = {
+  recap: {
+    id: 'recap',
+    n: 1,
+    color: 'var(--leaf)',
+    label: 'Récap de session',
+    detail: 'Kamas, XP, combats, challenges et durée.',
+  },
+  suivi: {
+    id: 'suivi',
+    n: 2,
+    color: 'var(--gold)',
+    label: 'Objets suivis',
+    detail: 'Comptés à chaque ramassage.',
+  },
+  combat: {
+    id: 'combat',
+    n: 3,
+    color: 'var(--cyan)',
+    label: 'Compteur de dégâts',
+    detail: 'Alliés ou ennemis, avec les sorts du joueur.',
+  },
+} as const;
+
 const LAYOUTS: readonly LayoutShot[] = [
   {
-    id: 'haut',
-    label: 'Récap en haut',
-    src: IMG.gameOverlay1280,
-    alt: "Wakfu avec l'overlay : récap en haut à gauche, panneau de combat sur le bord gauche, bandeau de suivi en haut au centre.",
+    id: 'base',
+    label: 'De base',
+    src: IMG.gameLayoutBase1280,
+    alt: "Wakfu avec l'overlay à sa place de départ : récap en haut à gauche, objets suivis en haut au centre, compteur de dégâts sur le bord gauche.",
     width: 1280,
     height: 696,
     boxes: [
-      { id: 'recap', label: 'Récap', x: 0, y: 4.5, width: 8.7, height: 8 },
-      { id: 'combat', label: 'Combat', x: 0, y: 29.5, width: 10.8, height: 17.5 },
-      { id: 'suivi', label: 'Suivi', x: 40.8, y: 1.8, width: 17.8, height: 5 },
+      { ...PANELS.recap, x: 0.2, y: 5.4, width: 8.4, height: 7.2 },
+      { ...PANELS.suivi, x: 43.8, y: 1.8, width: 15, height: 5.2 },
+      { ...PANELS.combat, x: 0, y: 34.2, width: 11, height: 29 },
     ],
-    caption: 'Le récap en haut à gauche, sous les boutons du jeu.',
+    caption: "À l'installation : chaque panneau à sa place de départ.",
   },
   {
-    id: 'bas',
-    label: 'Récap en bas',
-    src: IMG.gameLayout1280,
-    alt: "Wakfu avec l'overlay : le récap de session est déplacé en bas à droite, à côté de la barre de sorts.",
+    id: 'deplace',
+    label: 'Mode déplacé',
+    src: IMG.gameLayoutMoved1280,
+    alt: "Wakfu avec l'overlay réorganisé : objets suivis en colonne sur le bord gauche, compteur de dégâts sur le bord droit, récap en bas à droite.",
     width: 1280,
     height: 696,
     boxes: [
-      { id: 'recap', label: 'Récap', x: 74.5, y: 92.3, width: 8.6, height: 7.6 },
-      { id: 'combat', label: 'Combat', x: 0, y: 34.5, width: 10.8, height: 28.8 },
-      { id: 'suivi', label: 'Suivi', x: 43.8, y: 1.8, width: 14.8, height: 5 },
+      { ...PANELS.recap, x: 75.2, y: 92.6, width: 8.4, height: 7.2 },
+      { ...PANELS.suivi, x: 0, y: 7.8, width: 2.9, height: 31 },
+      { ...PANELS.combat, x: 88.6, y: 10.2, width: 11.4, height: 29.5 },
     ],
-    caption: 'Le même récap glissé en bas à droite, à côté de la barre de sorts.',
-  },
-  {
-    id: 'droite',
-    label: 'Combat à droite',
-    src: IMG.gameLayoutRight1280,
-    alt: "Wakfu avec l'overlay : panneau de combat sur le bord droit, suivi en colonne sur le bord gauche, récap en bas à droite.",
-    width: 1280,
-    height: 696,
-    boxes: [
-      { id: 'recap', label: 'Récap', x: 74.5, y: 92.3, width: 8.6, height: 7.6 },
-      { id: 'combat', label: 'Combat', x: 88.8, y: 10.3, width: 11.2, height: 30.8 },
-      { id: 'suivi', label: 'Suivi', x: 0, y: 8.5, width: 2.8, height: 31.5 },
-    ],
-    caption: 'Combat collé à droite, suivi en colonne à gauche : le centre reste dégagé.',
+    caption:
+      'Les mêmes panneaux déplacés : suivi en colonne, combat à droite, récap près de la barre de sorts.',
   },
 ];
 
 const SETTINGS_TABS: readonly SettingsPairTab[] = [
   {
-    id: 'combat',
-    label: 'Combat',
-    text: "Détail des combats et suivi des sorts, panneau visible hors combat, à gauche ou à droite de la fenêtre de jeu, notification quand c'est au tour d'un de vos personnages et son volume.",
-    resultLabel: 'En jeu',
-    result: {
-      src: IMG.combatAllies,
-      alt: 'Panneau de combat en jeu : Oumbra, Sagitta Lucis et Magister Thesaurorum, 56 908 dégâts au total.',
-      width: 420,
-      height: 524,
-    },
-    setting: {
-      src: IMG.optionsSettings,
-      alt: 'Onglet Paramètres des options : sections Recap, Combat et Suivi, cases à cocher et curseurs de volume.',
-      width: 760,
-      height: 813,
-    },
-  },
-  {
     id: 'recap',
+    color: 'var(--leaf)',
     label: 'Récap',
     text: "Le récap s'active d'une case, puis ligne par ligne : durée, combats, challenges. Une courte pause, dont vous fixez la durée, ne remet pas la session à zéro.",
     resultLabel: 'En jeu',
@@ -191,10 +186,32 @@ const SETTINGS_TABS: readonly SettingsPairTab[] = [
       alt: 'Onglet Paramètres des options : section Recap, avec la durée, les combats, les challenges et la reprise après une pause.',
       width: 760,
       height: 813,
+      highlight: { x: 3, y: 16.5, width: 93.5, height: 25 },
+    },
+  },
+  {
+    id: 'combat',
+    color: 'var(--cyan)',
+    label: 'Combat',
+    text: "Détail des combats et suivi des sorts, panneau visible hors combat, à gauche ou à droite de la fenêtre de jeu, notification quand c'est au tour d'un de vos personnages et son volume.",
+    resultLabel: 'En jeu',
+    result: {
+      src: IMG.combatAllies,
+      alt: 'Panneau de combat en jeu : Oumbra, Sagitta Lucis et Magister Thesaurorum, 56 908 dégâts au total.',
+      width: 420,
+      height: 524,
+    },
+    setting: {
+      src: IMG.optionsSettings,
+      alt: 'Onglet Paramètres des options : sections Recap, Combat et Suivi, cases à cocher et curseurs de volume.',
+      width: 760,
+      height: 813,
+      highlight: { x: 3, y: 42.5, width: 93.5, height: 28.5 },
     },
   },
   {
     id: 'suivi',
+    color: 'var(--gold)',
     label: 'Suivi',
     text: 'Un groupe par activité, un compteur incrémental, en décompte ou vers un objectif. Les objets se cherchent par leur nom et rejoignent le bandeau.',
     resultLabel: 'En jeu',
@@ -209,6 +226,7 @@ const SETTINGS_TABS: readonly SettingsPairTab[] = [
       alt: 'Onglet Suivi des options : groupe « Dj Trool », compteur incrémental, cinq éléments suivis.',
       width: 759,
       height: 811,
+      highlight: { x: 3.5, y: 32.5, width: 91.5, height: 33.5 },
     },
   },
   {
@@ -227,6 +245,7 @@ const SETTINGS_TABS: readonly SettingsPairTab[] = [
       alt: 'Onglet Personnages des options : compte Principal sur le serveur Pandora, une vingtaine de personnages déclarés.',
       width: 761,
       height: 813,
+      highlight: { x: 3.5, y: 27, width: 92, height: 63 },
     },
   },
   {
@@ -238,6 +257,7 @@ const SETTINGS_TABS: readonly SettingsPairTab[] = [
       alt: 'Onglet Raccourcis des options : combinaisons Ctrl+Shift pour l’overlay, le suivi et le combat, avec recherche et réinitialisation.',
       width: 758,
       height: 812,
+      highlight: { x: 4.5, y: 39, width: 90.5, height: 52 },
     },
   },
 ];

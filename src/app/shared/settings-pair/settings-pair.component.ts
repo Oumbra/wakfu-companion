@@ -7,12 +7,16 @@ export interface PairShot {
   alt: string;
   width: number;
   height: number;
+  /** Zone mise en avant sur la capture, en pourcentage de sa largeur et de sa hauteur. */
+  highlight?: { x: number; y: number; width: number; height: number };
 }
 
 /** Onglet d'une comparaison : ce qu'on voit (`result`) et le réglage qui le pilote (`setting`). */
 export interface SettingsPairTab {
   id: string;
   label: string;
+  /** Couleur du cadre de mise en avant (ex. `var(--leaf)`) ; à défaut, la teinte `--hue`. */
+  color?: string;
   /** Phrase affichée sous les onglets. */
   text: string;
   /**
@@ -28,7 +32,7 @@ export interface SettingsPairTab {
  * Comparaison « résultat ↔ réglage », onglet par onglet : à gauche ce que l'overlay affiche, à
  * droite l'onglet des options qui le règle. Les onglets sont des puces (`app-toggle-group`) ; sur
  * petit écran, les deux captures s'empilent. Un onglet sans résultat montre l'onglet des options
- * seul, centré.
+ * seul, centré. La zone des options concernée est encadrée et le reste de la capture assombri.
  */
 @Component({
   selector: 'app-settings-pair',
@@ -44,7 +48,11 @@ export interface SettingsPairTab {
       />
       <p class="text" aria-live="polite">{{ current().text }}</p>
     </div>
-    <div class="pair" [class.solo]="!current().result">
+    <div
+      class="pair"
+      [class.solo]="!current().result"
+      [style.--c]="current().color ?? 'var(--hue)'"
+    >
       @if (current().result; as result) {
         <figure class="result">
           <figcaption>{{ current().resultLabel }}</figcaption>
@@ -62,13 +70,25 @@ export interface SettingsPairTab {
       }
       <figure class="setting">
         <figcaption>Dans les options</figcaption>
-        <img
-          [src]="current().setting.src"
-          [alt]="current().setting.alt"
-          [attr.width]="current().setting.width"
-          [attr.height]="current().setting.height"
-          loading="lazy"
-        />
+        <div class="frame">
+          <img
+            [src]="current().setting.src"
+            [alt]="current().setting.alt"
+            [attr.width]="current().setting.width"
+            [attr.height]="current().setting.height"
+            loading="lazy"
+          />
+          @if (current().setting.highlight; as zone) {
+            <span
+              class="zone"
+              aria-hidden="true"
+              [style.left.%]="zone.x"
+              [style.top.%]="zone.y"
+              [style.width.%]="zone.width"
+              [style.height.%]="zone.height"
+            ></span>
+          }
+        </div>
       </figure>
     </div>
   `,
@@ -105,7 +125,7 @@ export interface SettingsPairTab {
       font-size: 11.5px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--hue);
+      color: var(--c);
     }
     .result .shot-dark {
       max-width: 100%;
@@ -117,13 +137,30 @@ export interface SettingsPairTab {
       width: auto;
       object-fit: contain;
     }
-    .setting img {
+    .setting .frame {
+      position: relative;
+      overflow: hidden;
       width: min(100%, 460px);
+    }
+    .setting img {
+      display: block;
+      width: 100%;
+    }
+    /* Partie des options qui règle ce qu'on voit à gauche. */
+    .zone {
+      position: absolute;
+      border: 2px solid var(--c);
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--c) 8%, transparent);
+      box-shadow:
+        0 0 0 9999px rgba(7, 9, 13, 0.45),
+        0 0 18px color-mix(in srgb, var(--c) 70%, transparent);
+      pointer-events: none;
     }
     /* Trait qui relie le résultat au réglage. */
     .link {
       height: 2px;
-      background: linear-gradient(90deg, transparent, var(--hue), transparent);
+      background: linear-gradient(90deg, transparent, var(--c), transparent);
       position: relative;
     }
     .link::after {
@@ -133,9 +170,9 @@ export interface SettingsPairTab {
       top: 50%;
       width: 10px;
       height: 10px;
-      background: var(--hue);
+      background: var(--c);
       transform: translate(-50%, -50%) rotate(45deg);
-      box-shadow: 0 0 12px var(--hue);
+      box-shadow: 0 0 12px var(--c);
     }
     @media (max-width: 760px) {
       .pair {
@@ -146,7 +183,7 @@ export interface SettingsPairTab {
         width: 2px;
         height: 36px;
         justify-self: center;
-        background: linear-gradient(180deg, transparent, var(--hue), transparent);
+        background: linear-gradient(180deg, transparent, var(--c), transparent);
       }
     }
   `,

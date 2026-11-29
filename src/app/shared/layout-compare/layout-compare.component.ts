@@ -7,8 +7,13 @@ import { ToggleGroupComponent } from '../toggle-group/toggle-group.component';
  */
 export interface LayoutBox {
   id: string;
-  /** Nom du panneau, affiché en étiquette contre le cadre. */
+  /** Numéro de la pastille, le même que dans la légende du haut de page. */
+  n: number;
+  /** Couleur du cadre et de la pastille (ex. `var(--leaf)`). */
+  color: string;
+  /** Nom du panneau et précision, affichés dans la légende. */
   label: string;
+  detail: string;
   x: number;
   y: number;
   width: number;
@@ -30,8 +35,9 @@ export interface LayoutShot {
 
 /**
  * Plusieurs dispositions du même écran de jeu : la bascule change la capture et le cadre de chaque
- * panneau glisse de son ancienne place à la nouvelle (transition CSS, coupée si l'utilisateur
- * réduit les animations). L'étiquette passe sous le cadre quand il touche le haut de la capture.
+ * panneau, avec sa pastille numérotée (`.hud-pin`), glisse de son ancienne place à la nouvelle
+ * (transition CSS, coupée si l'utilisateur réduit les animations). La légende (`.hud-legend`)
+ * reprend les numéros et couleurs.
  */
 @Component({
   selector: 'app-layout-compare',
@@ -58,22 +64,34 @@ export interface LayoutShot {
               loading="lazy"
             />
           }
-          @for (box of boxes(); track box.id) {
+          @for (box of current().boxes; track box.id) {
             <span
               class="box"
               aria-hidden="true"
-              [class.below]="box.y < 12"
-              [class.end]="box.x > 70"
+              [class.end]="box.x + box.width > 85"
+              [style.--c]="box.color"
               [style.left.%]="box.x"
               [style.top.%]="box.y"
               [style.width.%]="box.width"
               [style.height.%]="box.height"
-              ><span class="tag">{{ box.label }}</span></span
+              ><span class="hud-pin">{{ box.n }}</span></span
             >
           }
         </div>
       </div>
-      <figcaption aria-live="polite">{{ current().caption }}</figcaption>
+      <figcaption>
+        <span class="caption" aria-live="polite">{{ current().caption }}</span>
+        <span class="hud-legend">
+          @for (box of current().boxes; track box.id) {
+            <span [style.--c]="box.color">
+              <i>{{ box.n }}</i><span
+                ><b>{{ box.label }}</b
+                >{{ box.detail }}</span
+              >
+            </span>
+          }
+        </span>
+      </figcaption>
     </figure>
   `,
   styles: `
@@ -104,11 +122,10 @@ export interface LayoutShot {
     }
     .box {
       position: absolute;
-      border: 2px solid var(--hue);
-      background: color-mix(in srgb, var(--hue) 10%, transparent);
-      box-shadow:
-        0 0 16px var(--hue),
-        inset 0 0 12px color-mix(in srgb, var(--hue) 35%, transparent);
+      border: 2px solid var(--c);
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--c) 10%, transparent);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--c) 70%, transparent);
       transition:
         left 0.6s cubic-bezier(0.65, 0, 0.35, 1),
         top 0.6s cubic-bezier(0.65, 0, 0.35, 1),
@@ -116,37 +133,22 @@ export interface LayoutShot {
         height 0.6s;
       pointer-events: none;
     }
-    .tag {
-      position: absolute;
-      left: -2px;
-      bottom: calc(100% + 4px);
-      padding: 2px 7px;
-      background: var(--hue);
-      color: var(--void);
-      font-family: var(--f-mono);
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      white-space: nowrap;
+    /* Pastille contre le bord du cadre, côté écran libre. */
+    .box .hud-pin {
+      left: calc(100% + 8px);
+      top: 14px;
     }
-    .below .tag {
-      bottom: auto;
-      top: calc(100% + 4px);
-    }
-    .end .tag {
+    .box.end .hud-pin {
       left: auto;
-      right: -2px;
+      right: calc(100% + 8px);
     }
     figcaption {
+      display: grid;
+      gap: 14px;
+    }
+    .caption {
       font-size: 0.9rem;
       color: var(--muted);
-    }
-    @media (max-width: 560px) {
-      .tag {
-        font-size: 9px;
-        padding: 1px 4px;
-      }
     }
     @media (prefers-reduced-motion: reduce) {
       .shot img,
@@ -163,5 +165,4 @@ export class LayoutCompareComponent {
   protected readonly current = computed(
     () => this.layouts().find((layout) => layout.id === this.selected()) ?? this.layouts()[0],
   );
-  protected readonly boxes = computed(() => this.current().boxes);
 }

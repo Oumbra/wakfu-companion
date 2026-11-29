@@ -167,83 +167,8 @@
 .shot-full img {
   width: 100%;
 }
-.pin {
-  position: absolute;
-  transform: translate(0, -50%);
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  font-family: var(--f-mono);
-  font-size: 12px;
-  font-weight: 600;
-  color: #021015;
-  background: var(--c);
-  box-shadow:
-    0 0 0 3px rgba(7, 9, 13, 0.8),
-    0 0 18px var(--c);
-}
-.pin::after {
-  content: '';
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: 2px solid var(--c);
-  opacity: 0.6;
-  animation: ping 2.2s ease-out infinite;
-}
-@keyframes ping {
-  from {
-    transform: scale(0.7);
-    opacity: 0.7;
-  }
-  to {
-    transform: scale(1.5);
-    opacity: 0;
-  }
-}
-@media (max-width: 640px) {
-  .pin {
-    width: 18px;
-    height: 18px;
-    font-size: 10px;
-  }
-  .pin::after {
-    display: none;
-  }
-}
 .legend {
   margin-top: 18px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-  gap: 14px 22px;
-}
-.legend div {
-  display: grid;
-  grid-template-columns: 26px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-  font-size: 0.92rem;
-  color: var(--muted);
-}
-.legend i {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  font-style: normal;
-  font-family: var(--f-mono);
-  font-size: 11px;
-  font-weight: 600;
-  color: #021015;
-  background: var(--c);
-}
-.legend b {
-  display: block;
-  color: var(--fg);
-  font-weight: 500;
 }
 
 /* ---------- Bandeau « ce qui change » ---------- */

@@ -30,8 +30,8 @@ utilisé qu'à un seul endroit.
 | `app-privacy-commitments` | Pastille « Vie privée : nos engagements » et son panneau |
 | `app-feature-section` | Rubrique de la page d'accueil : étiquette, titre bicolore, texte, points forts, visuel projeté ; teinte via `hue` |
 | `app-section-rail` | Rail de rubriques fixe (≥ 1240 px), indicateur par IntersectionObserver ; chaque entrée est un lien `#id` qui fait défiler jusqu'à la rubrique |
-| `app-layout-compare` | Plusieurs dispositions d'un même écran : la bascule change la capture et le cadre étiqueté de chaque panneau (relié par `id`, zone en % de la capture) glisse vers sa nouvelle place |
-| `app-settings-pair` | Comparaison onglet par onglet « ce qu'on voit ↔ onglet des options », empilée sous 760 px |
+| `app-layout-compare` | Plusieurs dispositions d'un même écran : la bascule change la capture ; le cadre de chaque panneau (relié par `id`, zone en % de la capture), avec sa pastille numérotée, glisse vers sa nouvelle place ; légende sous la capture |
+| `app-settings-pair` | Comparaison onglet par onglet « ce qu'on voit ↔ onglet des options » ; la zone des options concernée est encadrée (`highlight`, couleur `color` de l'onglet) ; empilée sous 760 px |
 | `app-image-zoom` | Loupe : capture de contexte avec zone encadrée, puis agrandissement |
 | `app-toggle-group` | Choix unique (`aria-pressed`), variantes `joined`, `chips`, `pill` ; l'actif prend la teinte `--hue` de la rubrique |
 | `app-copy-command` | Commande de terminal avec bouton Copier |
@@ -39,6 +39,9 @@ utilisé qu'à un seul endroit.
 | `app-legal-layout` | Mise en page des pages légales (texte projeté) |
 | `app-auth-provider-buttons`, `app-code-input` | Connexion Discord/Google et saisie du code d'appairage (`/pair`) |
 
+- Pastilles numérotées sur une capture et leur légende : classes globales `.hud-pin` / `.hud-legend`
+  (`src/styles.css`, couleur via `--c`). Numéros et couleurs des panneaux identiques partout :
+  1 Récap `--leaf`, 2 Objets suivis `--gold`, 3 Compteur de dégâts `--cyan`, 4 Sorts `--violet`.
 - Jetons de couleur et polices dans `src/styles.css` (`--void`, `--cyan`, `--hue`…). Chaque
   rubrique pose sa teinte dans `--hue`, héritée par ses enfants.
 - Version et tailles de l'overlay : `OverlayReleaseService` (`GET /api/v1/overlay/latest`), jamais
