@@ -6,11 +6,19 @@ import {
   type FeatureSpec,
 } from '../../shared/feature-section/feature-section.component';
 import { ImageZoomComponent } from '../../shared/image-zoom/image-zoom.component';
+import {
+  LayoutCompareComponent,
+  type LayoutShot,
+} from '../../shared/layout-compare/layout-compare.component';
 import { OverlayDownloadComponent } from '../../shared/overlay-download/overlay-download.component';
 import {
   SectionRailComponent,
   type RailItem,
 } from '../../shared/section-rail/section-rail.component';
+import {
+  SettingsPairComponent,
+  type SettingsPairTab,
+} from '../../shared/settings-pair/settings-pair.component';
 import { SiteFooterComponent } from '../../shared/site-footer/site-footer.component';
 import { SiteHeaderComponent } from '../../shared/site-header/site-header.component';
 import {
@@ -32,6 +40,7 @@ const RAIL: readonly RailItem[] = [
   { id: 'alertes', label: 'Alertes', color: 'var(--ember)' },
   { id: 'recap', label: 'Récap', color: 'var(--leaf)' },
   { id: 'historique', label: 'Historique', color: 'var(--violet)' },
+  { id: 'personnalisation', label: 'Personnalisation', color: 'var(--rose)' },
   { id: 'quotidien', label: 'Au quotidien', color: 'var(--sky)' },
   { id: 'telecharger', label: 'Télécharger', color: 'var(--cyan)' },
 ];
@@ -46,7 +55,10 @@ const COMBAT_SPECS: readonly FeatureSpec[] = [
     title: 'Les sorts de chaque joueur',
     text: "Les sorts lancés s'affichent sous la barre du joueur actif.",
   },
-  { title: "À votre place sur l'écran", text: 'Déplaçable, repliable, à gauche ou à droite.' },
+  {
+    title: "Réduit d'une flèche",
+    text: "Replié, il ne garde que l'ordre de jeu et le total : le champ de bataille reste dégagé.",
+  },
 ];
 
 const LOOT_SPECS: readonly FeatureSpec[] = [
@@ -84,6 +96,116 @@ const ALERT_TABS: readonly ShotTab[] = [
     label: 'Chat',
     src: IMG.optionsChat,
     alt: 'Onglet Chat des options : recherche du mot « gelano » sur le canal Commerce.',
+  },
+];
+
+/** Tout ce qui s'active ou se coupe dans les options, module par module. */
+const MODULES: readonly { label: string; detail: string }[] = [
+  { label: 'Combat', detail: 'Panneau de dégâts' },
+  { label: 'Suivi des sorts', detail: 'Sous la barre du joueur' },
+  { label: 'Récap', detail: 'Durée, combats, challenges' },
+  { label: 'Suivi', detail: 'Bandeau des objets' },
+  { label: 'Alertes de drop', detail: 'Son et carte' },
+  { label: 'Veille du chat', detail: 'Mots guettés' },
+  { label: 'Tour de jeu', detail: "Notification d'un autre compte" },
+  { label: 'Sons', detail: 'Coupés ou au volume choisi' },
+];
+
+const LAYOUTS: readonly LayoutShot[] = [
+  {
+    id: 'haut',
+    label: 'Récap en haut',
+    src: IMG.gameOverlay1280,
+    alt: "Wakfu avec l'overlay : le récap de session est placé en haut à gauche de l'écran.",
+    width: 1280,
+    height: 696,
+    box: { x: 0, y: 5, width: 8.7, height: 7.8 },
+    caption: 'Le récap de session en haut à gauche, sous les boutons du jeu.',
+  },
+  {
+    id: 'bas',
+    label: 'Récap en bas',
+    src: IMG.gameLayout1280,
+    alt: "Wakfu avec l'overlay : le récap de session est déplacé en bas à droite, à côté de la barre de sorts.",
+    width: 1280,
+    height: 696,
+    box: { x: 74.5, y: 92.4, width: 9.2, height: 7.6 },
+    caption: 'Le même récap glissé en bas à droite, à côté de la barre de sorts.',
+  },
+];
+
+const SETTINGS_TABS: readonly SettingsPairTab[] = [
+  {
+    id: 'combat',
+    label: 'Combat',
+    text: "Détail des combats et suivi des sorts, panneau visible hors combat, à gauche ou à droite de la fenêtre de jeu, notification quand c'est au tour d'un de vos personnages et son volume.",
+    resultLabel: 'En jeu',
+    result: {
+      src: IMG.combatAllies,
+      alt: 'Panneau de combat en jeu : Oumbra, Sagitta Lucis et Magister Thesaurorum, 45 466 dégâts au total.',
+      width: 420,
+      height: 524,
+    },
+    setting: {
+      src: IMG.optionsSettings,
+      alt: 'Onglet Paramètres des options : sections Recap, Combat et Suivi, cases à cocher et curseurs de volume.',
+      width: 762,
+      height: 812,
+    },
+  },
+  {
+    id: 'recap',
+    label: 'Récap',
+    text: "Le récap s'active d'une case, puis ligne par ligne : durée, combats, challenges. Une courte pause, dont vous fixez la durée, ne remet pas la session à zéro.",
+    resultLabel: 'En jeu',
+    result: {
+      src: IMG.gameRecap,
+      alt: 'Récap en jeu : kamas, expérience, combats, challenges et durée de la session.',
+      width: 333,
+      height: 162,
+    },
+    setting: {
+      src: IMG.optionsSettings,
+      alt: 'Onglet Paramètres des options : section Recap, avec la durée, les combats, les challenges et la reprise après une pause.',
+      width: 762,
+      height: 812,
+    },
+  },
+  {
+    id: 'suivi',
+    label: 'Suivi',
+    text: 'Un groupe par activité, un compteur incrémental, en décompte ou vers un objectif. Les objets se cherchent par leur nom et rejoignent le bandeau.',
+    resultLabel: 'En jeu',
+    result: {
+      src: IMG.gameTracker,
+      alt: 'Bandeau de suivi en jeu : cinq objets et leur compteur.',
+      width: 470,
+      height: 82,
+    },
+    setting: {
+      src: IMG.optionsTracking,
+      alt: 'Onglet Suivi des options : groupe « Dj Trool », compteur incrémental, cinq éléments suivis.',
+      width: 762,
+      height: 812,
+    },
+  },
+  {
+    id: 'personnages',
+    label: 'Personnages',
+    text: "Déclarez vos comptes, leur serveur et leurs personnages : l'overlay les reconnaît en combat, les distingue des autres joueurs et rattache chaque gain au bon compte.",
+    resultLabel: "Dans l'historique",
+    result: {
+      src: IMG.historyRecap,
+      alt: "Récap de l'historique : expérience et gains rattachés à chaque personnage.",
+      width: 1280,
+      height: 1440,
+    },
+    setting: {
+      src: IMG.optionsCharacters,
+      alt: 'Onglet Personnages des options : compte Principal sur le serveur Pandora, une vingtaine de personnages déclarés.',
+      width: 762,
+      height: 812,
+    },
   },
 ];
 
@@ -134,8 +256,10 @@ const HISTORY_TABS: readonly ShotTab[] = [
   imports: [
     FeatureSectionComponent,
     ImageZoomComponent,
+    LayoutCompareComponent,
     OverlayDownloadComponent,
     SectionRailComponent,
+    SettingsPairComponent,
     SiteFooterComponent,
     SiteHeaderComponent,
     ToggleGroupComponent,
@@ -153,6 +277,9 @@ export class LandingComponent {
   protected readonly alertSpecs = ALERT_SPECS;
   protected readonly alertTabs = ALERT_TABS;
   protected readonly historyTabs = HISTORY_TABS;
+  protected readonly modules = MODULES;
+  protected readonly layouts = LAYOUTS;
+  protected readonly settingsTabs = SETTINGS_TABS;
 
   protected readonly alertTab = signal('drop');
   protected readonly historyTab = signal('combats');

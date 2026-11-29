@@ -8,20 +8,28 @@ export interface RailItem {
 }
 
 /**
- * Rail de rubriques fixé à gauche (écrans d'au moins 1240 px) : simple indicateur de la rubrique
- * à l'écran, pas une navigation (`aria-hidden`, insensible au pointeur). La rubrique active est
- * celle qui croise une bande horizontale au milieu de la fenêtre (IntersectionObserver).
+ * Rail de rubriques fixé à gauche (écrans d'au moins 1240 px) : indique la rubrique à l'écran et
+ * mène à n'importe quelle autre en un clic (ancre, défilement doux de `html`). La rubrique active
+ * est celle qui croise une bande horizontale au milieu de la fenêtre (IntersectionObserver).
  */
 @Component({
   selector: 'app-section-rail',
   template: `
-    <ul>
-      @for (item of items(); track item.id) {
-        <li [class.on]="item.id === active()" [style.--c]="item.color">{{ item.label }}</li>
-      }
-    </ul>
+    <nav aria-label="Rubriques de la page">
+      <ul>
+        @for (item of items(); track item.id) {
+          <li [class.on]="item.id === active()" [style.--c]="item.color">
+            <a
+              [href]="'#' + item.id"
+              [attr.aria-current]="item.id === active() ? 'location' : null"
+              (click)="go($event, item.id)"
+              >{{ item.label }}</a
+            >
+          </li>
+        }
+      </ul>
+    </nav>
   `,
-  host: { 'aria-hidden': 'true' },
   styles: `
     :host {
       position: fixed;
@@ -35,7 +43,6 @@ export interface RailItem {
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: #4a5666;
-      pointer-events: none;
     }
     @media (min-width: 1240px) {
       :host {
@@ -47,16 +54,29 @@ export interface RailItem {
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 8px;
     }
     li {
       list-style: none;
+    }
+    a {
       display: flex;
       align-items: center;
       gap: 10px;
+      padding-block: 3px;
+      color: inherit;
+      text-decoration: none;
       transition: color 0.3s;
     }
-    li::before {
+    a:hover,
+    a:focus-visible {
+      color: #a9b6c4;
+    }
+    a:focus-visible {
+      outline: 1px solid var(--c);
+      outline-offset: 4px;
+    }
+    a::before {
       content: '';
       width: 14px;
       height: 2px;
@@ -65,10 +85,13 @@ export interface RailItem {
         width 0.3s,
         background 0.3s;
     }
-    li.on {
+    li.on a {
       color: var(--c);
     }
-    li.on::before {
+    a:hover::before {
+      width: 22px;
+    }
+    li.on a::before {
       width: 30px;
       background: var(--c);
       box-shadow: 0 0 10px var(--c);
@@ -78,6 +101,16 @@ export interface RailItem {
 export class SectionRailComponent {
   readonly items = input.required<readonly RailItem[]>();
   protected readonly active = signal<string | null>(null);
+
+  /** Défile jusqu'à la rubrique sans recharger la route ; l'ancre reste dans l'adresse. */
+  protected go(event: MouseEvent, id: string): void {
+    const section = document.getElementById(id);
+    if (!section) return;
+    event.preventDefault();
+    section.scrollIntoView({ block: 'start' });
+    history.replaceState(history.state, '', '#' + id);
+    this.active.set(id);
+  }
 
   constructor() {
     const destroyRef = inject(DestroyRef);

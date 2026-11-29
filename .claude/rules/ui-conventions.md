@@ -29,7 +29,9 @@ utilisé qu'à un seul endroit.
 | `app-overlay-brand` | Marque « Wakfu Companion Overlay beta », taille via `--brand-size` |
 | `app-privacy-commitments` | Pastille « Vie privée : nos engagements » et son panneau |
 | `app-feature-section` | Rubrique de la page d'accueil : étiquette, titre bicolore, texte, points forts, visuel projeté ; teinte via `hue` |
-| `app-section-rail` | Rail de rubriques fixe (≥ 1240 px), indicateur par IntersectionObserver |
+| `app-section-rail` | Rail de rubriques fixe (≥ 1240 px), indicateur par IntersectionObserver ; chaque entrée est un lien `#id` qui fait défiler jusqu'à la rubrique |
+| `app-layout-compare` | Deux dispositions d'un même écran : la bascule change la capture et le cadre glisse vers le panneau déplacé (zone en % de la capture) |
+| `app-settings-pair` | Comparaison onglet par onglet « ce qu'on voit ↔ onglet des options », empilée sous 760 px |
 | `app-image-zoom` | Loupe : capture de contexte avec zone encadrée, puis agrandissement |
 | `app-toggle-group` | Choix unique (`aria-pressed`), variantes `joined`, `chips`, `pill` |
 | `app-copy-command` | Commande de terminal avec bouton Copier |

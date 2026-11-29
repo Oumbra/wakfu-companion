@@ -17,6 +17,7 @@ d'avatars, en-têtes d'interface, captures du pas-à-pas, sprite d'icônes et so
 | Fichiers | Origine | Transformation | Ajouté le |
 | --- | --- | --- | --- |
 | `landing/jeu-*.webp`, `landing/overlay-combat-*.webp`, `landing/options-*.webp`, `landing/chat-carte-*.png`, `landing/histo-*.webp` | captures d'écran du jeu avec Wakfu Companion Overlay ouvert, fournies par le mainteneur (interface du jeu © Ankama) | redimensionnées et converties en WebP ; une notification Windows effacée sur `histo-achats` | 2026-11-29 |
+| `landing/overlay-combat-reduit-*.webp` | capture de référence du panneau de combat replié, produite par le testkit du dépôt `wakfu-companion-overlay` (rendu de l'overlay, portraits du jeu © Ankama) | recadrée et convertie en WebP | 2026-11-29 |
 
 ## Logos (`ui/`)
 

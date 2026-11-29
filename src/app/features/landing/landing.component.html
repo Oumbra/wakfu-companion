@@ -94,14 +94,14 @@
     text="Chaque coup est compté pendant le combat. Vous voyez qui tape, qui soigne et qui encaisse, tour après tour, sans alt-tab."
     [specs]="combatSpecs"
   >
-    <div class="stage">
+    <div class="stage trio">
       <figure>
         <div class="shot-dark">
           <img
             [src]="img.combatAllies"
-            alt="Compteur côté alliés : Sagittarius Caecus, 16 873 dégâts, et ses deux derniers sorts."
-            width="291"
-            height="302"
+            alt="Compteur côté alliés : Oumbra 33 801, Sagitta Lucis 8 073, Magister Thesaurorum 3 592, et les trois derniers sorts lancés."
+            width="420"
+            height="524"
             loading="lazy"
           />
         </div>
@@ -111,13 +111,25 @@
         <div class="shot-dark">
           <img
             [src]="img.combatEnemies"
-            alt="Compteur côté ennemis : Boufette 66, Chef de Guerre Bouftou 44 et 43, Bouftou 20."
-            width="306"
-            height="460"
+            alt="Compteur côté ennemis : Chef de Guerre Bouftou 111, Boufette 68, Chef de Guerre Bouftou 37, Bouftou 23."
+            width="420"
+            height="524"
             loading="lazy"
           />
         </div>
         <figcaption>Ennemis · dégâts</figcaption>
+      </figure>
+      <figure>
+        <div class="shot-dark">
+          <img
+            [src]="img.combatCollapsed"
+            alt="Panneau de combat réduit : ordre de jeu et total des dégâts seulement."
+            width="104"
+            height="484"
+            loading="lazy"
+          />
+        </div>
+        <figcaption>Réduit</figcaption>
       </figure>
     </div>
   </app-feature-section>
@@ -231,6 +243,52 @@
       <img [src]="historyShot().src" [alt]="historyShot().alt" width="1280" height="1440" />
     </div>
   </app-feature-section>
+
+  <section class="rub-full custom" id="personnalisation">
+    <div class="wrap">
+      <div class="custom-head">
+        <span class="eyebrow">Personnalisation</span>
+        <h2>Votre écran, <span>vos règles.</span></h2>
+        <p>
+          L'overlay se découpe en panneaux indépendants : combat, suivi, récap, cartes d'alerte.
+          Placez chacun où vous voulez, réduisez-le ou coupez-le. Tout se règle dans les options,
+          onglet par onglet.
+        </p>
+      </div>
+
+      <div class="custom-move">
+        <div class="custom-copy">
+          <h3>Chaque panneau se déplace</h3>
+          <p>
+            Passez en mode interactif avec l'icône en forme d'œil, saisissez un panneau et posez-le
+            où il vous gêne le moins. Un cadenas fige sa place, une flèche le ramène à sa position
+            d'origine.
+          </p>
+        </div>
+        <app-layout-compare ariaLabel="Position du récap" [layouts]="layouts" />
+      </div>
+
+      <div class="custom-modules">
+        <h3>Chaque module s'active ou se coupe</h3>
+        <ul class="modules">
+          @for (module of modules; track module.label) {
+            <li>
+              <span class="check" aria-hidden="true"></span>
+              <span
+                ><b>{{ module.label }}</b
+                >{{ module.detail }}</span
+              >
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="custom-pair">
+        <h3>Ce que vous voyez, et la case qui le règle</h3>
+        <app-settings-pair ariaLabel="Onglets des options" [tabs]="settingsTabs" />
+      </div>
+    </div>
+  </section>
 
   <section class="rub-full" id="quotidien">
     <div class="wrap">
