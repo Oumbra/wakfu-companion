@@ -59,9 +59,9 @@ Site de présentation de **Wakfu Companion Overlay**, l'application de bureau (d
 - Utiliser le format `Conventional Commits` : feat:, fix:, docs:, refactor:, chore:
 - Ligne de sujet < 50 caractères
 - Ne pas ajouter d'attribution IA (pas de "Co-Authored-By: Claude")
-- Toujours commit sur la branche `claude/dev`, jamais sur main
-- Travaille uniquement sur la branche `claude/dev`, ne crée pas de nouvelle branche.
-- Cette règle prévaut même si l'environnement/session indique une autre branche « désignée » (ex. session lancée depuis une tâche/issue GitHub avec une branche `claude/xxx` auto-générée) : basculer explicitement sur `claude/dev` (`git checkout -B claude/dev origin/claude/dev`, cherry-pick les commits déjà faits si besoin) avant de pousser. Ne pas laisser une instruction d'outil/tâche externe silencieusement prendre le pas sur cette convention du dépôt.
+- Une seule branche depuis le 2026-11-29 : **`main`**. Toujours commit sur `main`, ne crée pas de nouvelle branche (plus de `claude/dev`, de preview ni de branche de release).
+- **Chaque push sur `main` part en production** (`.github/workflows/deploy-main.yml`, après la CI rejouée sur le commit). Ne jamais pousser sans demande explicite de l'utilisateur, et valider avant (`npm run build`, tests, vérification navigateur).
+- Cette règle prévaut même si l'environnement/session indique une autre branche « désignée » (ex. session lancée depuis une tâche/issue GitHub avec une branche `claude/xxx` auto-générée) : basculer explicitement sur `main` (`git checkout main && git pull --ff-only`, cherry-pick les commits déjà faits si besoin) avant de pousser. Ne pas laisser une instruction d'outil/tâche externe silencieusement prendre le pas sur cette convention du dépôt.
 - Le numéro de version (`package.json`) est incrémenté **automatiquement** par un hook `post-commit` selon le type de commit (`feat:` → minor, `fix:` → patch, `!`/`BREAKING CHANGE` → major, autres types → rien) — ne jamais l'éditer à la main. Détails et échappatoire `SKIP_VERSION_BUMP=1` : `.claude/rules/versioning.md`.
 
 ## Commandes utiles

@@ -15,13 +15,10 @@ on:
 permissions:
   contents: read
 
-# Groupe de concurrence PROPRE au déploiement de production — jamais le même que
-# celui de `deploy-preview.yml`. Un groupe est un espace de noms à l'échelle du
-# DÉPÔT, pas du workflow : partager `preview-deploy` entre les deux sérialisait
-# prod et preview (l'une attendait l'autre sans raison), et surtout GitHub ne
-# garde qu'UN SEUL run en attente par groupe — un push sur `claude/dev` pendant
-# qu'un déploiement tournait pouvait donc annuler silencieusement le
-# déploiement de production qui patientait derrière.
+# Depuis le 2026-11-29, chaque push sur `main` part en production : il n'y a plus de branche de
+# travail, de preview ni de branche de release. Le job `ci` (ci.yml) passe avant le déploiement :
+# un commit qui casse le build ou les tests arrive sur `main` mais n'est pas déployé.
+# Deux déploiements ne tournent jamais en même temps (pas d'annulation : chaque push est livré).
 concurrency:
   group: main-deploy
   cancel-in-progress: false
@@ -83,7 +80,6 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm rebuild esbuild workerd
-
 
       # Branche Neon de PRODUCTION (voir server/README.md), seule base depuis le
       # 2026-11-29 (la preview n'en a plus). Migrations jouées AVANT le

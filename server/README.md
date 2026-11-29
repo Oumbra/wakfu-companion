@@ -22,11 +22,11 @@ d'application (`app/token`), gestion du compte (`auth/{logout,sessions,account,e
 Turnstile, ainsi que les scripts d'import du catalogue et de rattrapage, et `GET /health` (appelé
 par aucun workflow ni par l'overlay).
 
-**Une seule base, la production.** L'environnement de preview (`claude/dev`) n'a plus de branche
-Neon, d'applications OAuth ni de secret applicatif : il sert l'accueil, les pages légales et les
-routes `overlay/*`, qui n'en ont pas besoin. `/pair` et les routes d'auth et d'historique y
-répondent en erreur ; elles se testent en local. Les sections ci-dessous qui décrivent la branche
-Neon de preview et les secrets `*_PREVIEW` sont historiques.
+**Un seul environnement, la production.** Plus de branche `claude/dev`, de preview, de branche
+Neon de preview ni de branche de release : chaque push sur `main` passe la CI puis se déploie
+(`deploy-main.yml`). `/pair` et les routes d'auth et d'historique se testent en local. Les
+sections ci-dessous qui décrivent la preview, les secrets `*_PREVIEW`, `release.yml` et la
+protection de `main` par PR obligatoire sont historiques.
 
 **Le schéma et les migrations (`server/db/`) restent inchangés** pendant la période de
 récupération : la base de production est celle des comptes à migrer. Les purges RGPD planifiées

@@ -9,12 +9,15 @@ import {
 describe('decideHost — politique par défaut (aucune variable)', () => {
   const env = {};
 
-  it('autorise le domaine canonique, le domaine du projet et l’alias de preview', () => {
+  it('autorise le domaine canonique et le domaine du projet', () => {
     expect(decideHost('wakfu-companion.com', env)).toBe('allow');
     expect(decideHost('www.wakfu-companion.com', env)).toBe('allow');
     expect(decideHost('wakfu-companion.pages.dev', env)).toBe('allow');
-    expect(decideHost('claude-dev.wakfu-companion.pages.dev', env)).toBe('allow');
-    expect(decideHost('Claude-Dev.Wakfu-Companion.pages.dev.', env)).toBe('allow');
+    expect(decideHost('Wakfu-Companion.pages.dev.', env)).toBe('allow');
+  });
+
+  it('refuse l’alias de l’ancienne preview claude-dev', () => {
+    expect(decideHost('claude-dev.wakfu-companion.pages.dev', env)).toBe('reject');
   });
 
   it('refuse une URL de déploiement immuable <hash>.<projet>.pages.dev', () => {

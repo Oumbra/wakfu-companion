@@ -2,7 +2,7 @@
 # Cloudflare n'applique PAS `_headers` aux réponses des Pages Functions : l'API `/api/**` reçoit
 # les siens de `functions/api/_middleware.ts` (server/http/host-guard.ts) — toute évolution ici est
 # à répercuter là-bas, et inversement. Non appliqués par `ng serve` : à vérifier avec
-# `wrangler pages dev dist/wakfu-companion/browser` ou sur la preview claude/dev.
+# `wrangler pages dev dist/wakfu-companion/browser`.
 #
 # CSP bloquante, sans aucune origine externe : polices et images sont servies par le site
 # (public/assets/), l'API est sur la même origine. Toute nouvelle origine externe dans le code DOIT

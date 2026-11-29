@@ -10,8 +10,7 @@
 # eux-mêmes restent définis dans `server/auth/flow.ts`, jamais ici.
 #
 # Limites connues, identiques à `rgpd-revision-annuelle.yml` :
-# - un `schedule` ne tourne que depuis la branche par défaut (`main`) — inactif tant que
-#   `claude/dev` n'y est pas fusionnée ;
+# - un `schedule` ne tourne que depuis la branche par défaut (`main`) ;
 # - GitHub désactive les workflows planifiés d'un dépôt public sans commit depuis 60 jours
 #   (courriel d'avertissement, réactivation en un clic dans l'onglet Actions). Un run manqué n'a
 #   aucune conséquence irréversible : la purge suivante rattrape tout ce qui a dépassé son délai.

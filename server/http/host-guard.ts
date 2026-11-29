@@ -25,10 +25,9 @@
  * 3. `ALLOWED_HOSTS` défini (liste séparée par des virgules) : mode STRICT — seuls ces hôtes (plus
  *    celui de `PUBLIC_BASE_URL`) sont servis.
  * 4. Défaut (aucune variable) : seuls les sous-domaines `*.pages.dev` sont filtrés — le domaine du
- *    projet `<projet>.pages.dev` et l'alias de la preview `claude-dev.<projet>.pages.dev` (branche
- *    `claude/dev`, `.github/workflows/deploy-preview.yml`) passent, ainsi que l'hôte de
- *    `PUBLIC_BASE_URL` ; tout autre `<x>.<projet>.pages.dev` (déploiement immuable, alias d'une
- *    ancienne branche) est refusé. Les autres hôtes (domaine canonique `wakfu-companion.com`,
+ *    projet `<projet>.pages.dev` passe, ainsi que l'hôte de `PUBLIC_BASE_URL` ; tout autre
+ *    `<x>.<projet>.pages.dev` (déploiement immuable, alias d'une ancienne branche, dont l'ancienne
+ *    preview `claude-dev` retirée le 2026-11-29) est refusé. Les autres hôtes (domaine canonique `wakfu-companion.com`,
  *    adresse IP de réseau local en test) passent : un domaine personnalisé ne peut pointer ici que
  *    s'il a été rattaché au projet par le mainteneur.
  */
@@ -44,8 +43,9 @@ export interface HostGuardEnv {
   PUBLIC_BASE_URL?: string;
 }
 
-/** Sous-domaines `<x>.<projet>.pages.dev` servis par la politique par défaut. */
-export const DEFAULT_ALLOWED_PAGES_ALIASES: readonly string[] = ['claude-dev'];
+/** Sous-domaines `<x>.<projet>.pages.dev` servis par la politique par défaut : aucun depuis le
+ * retrait de la preview (2026-11-29), la production étant la seule branche déployée. */
+export const DEFAULT_ALLOWED_PAGES_ALIASES: readonly string[] = [];
 
 export type HostDecision = 'allow' | 'reject';
 
