@@ -1,0 +1,172 @@
+import { afterNextRender, Component, computed, inject, signal } from '@angular/core';
+import { APP_LOGO, LANDING_IMAGES as IMG } from '../../core/data/site-assets.data';
+import { OverlayReleaseService } from '../../core/services/overlay-release.service';
+import {
+  FeatureSectionComponent,
+  type FeatureSpec,
+} from '../../shared/feature-section/feature-section.component';
+import { ImageZoomComponent } from '../../shared/image-zoom/image-zoom.component';
+import { OverlayDownloadComponent } from '../../shared/overlay-download/overlay-download.component';
+import {
+  SectionRailComponent,
+  type RailItem,
+} from '../../shared/section-rail/section-rail.component';
+import { SiteFooterComponent } from '../../shared/site-footer/site-footer.component';
+import { SiteHeaderComponent } from '../../shared/site-header/site-header.component';
+import {
+  ToggleGroupComponent,
+  type ToggleOption,
+} from '../../shared/toggle-group/toggle-group.component';
+
+/** Capture affichée pour un onglet d'une bascule d'images. */
+interface ShotTab extends ToggleOption {
+  src: string;
+  alt: string;
+  /** Texte affiché sous les onglets (historique). */
+  text?: string;
+}
+
+const RAIL: readonly RailItem[] = [
+  { id: 'combat', label: 'Combat', color: 'var(--cyan)' },
+  { id: 'suivi', label: 'Butin', color: 'var(--gold)' },
+  { id: 'alertes', label: 'Alertes', color: 'var(--ember)' },
+  { id: 'recap', label: 'Récap', color: 'var(--leaf)' },
+  { id: 'historique', label: 'Historique', color: 'var(--violet)' },
+  { id: 'quotidien', label: 'Au quotidien', color: 'var(--sky)' },
+  { id: 'telecharger', label: 'Télécharger', color: 'var(--cyan)' },
+];
+
+const COMBAT_SPECS: readonly FeatureSpec[] = [
+  { title: 'Dégâts, soins, armure', text: "Trois vues, un clic pour passer de l'une à l'autre." },
+  {
+    title: 'Alliés et ennemis',
+    text: 'Basculez sur le camp adverse pour voir qui fait le plus mal.',
+  },
+  {
+    title: 'Les sorts de chaque joueur',
+    text: "Les sorts lancés s'affichent sous la barre du joueur actif.",
+  },
+  { title: "À votre place sur l'écran", text: 'Déplaçable, repliable, à gauche ou à droite.' },
+];
+
+const LOOT_SPECS: readonly FeatureSpec[] = [
+  {
+    title: 'Objectif atteint, et vous le voyez',
+    text: "La tuile s'illumine et une carte « Compteur épuisé ! » apparaît.",
+  },
+  { title: 'Groupes de suivi', text: 'Un groupe par activité : métier, donjon, quête.' },
+  {
+    title: 'Édition à la volée',
+    text: "Corrigez un compteur ou changez l'objectif sans ouvrir les options.",
+  },
+];
+
+const ALERT_SPECS: readonly FeatureSpec[] = [
+  {
+    title: 'Alerte de drop',
+    text: "Un son au ramassage d'un objet surveillé. Cliquez une tuile pour couper ou rétablir son alerte.",
+  },
+  {
+    title: 'Veille du chat',
+    text: 'Un mot ou une expression, sur un canal précis ou sur tous. « gelano » passe en Commerce ? Vous le lisez sans ouvrir le chat.',
+  },
+];
+
+const ALERT_TABS: readonly ShotTab[] = [
+  {
+    id: 'drop',
+    label: 'Drop',
+    src: IMG.optionsAlerts,
+    alt: 'Onglet Alertes des options : surveillance du drop activée, dix objets surveillés (gemmes et parchemins).',
+  },
+  {
+    id: 'chat',
+    label: 'Chat',
+    src: IMG.optionsChat,
+    alt: 'Onglet Chat des options : recherche du mot « gelano » sur le canal Commerce.',
+  },
+];
+
+const HISTORY_TABS: readonly ShotTab[] = [
+  {
+    id: 'recap',
+    label: 'Récap',
+    src: IMG.historyRecap,
+    alt: 'Fenêtre Historique, onglet Récap : la journée de Draco Flammans, +358 462 XP, 3 combats gagnés, 4 challenges réussis et 16 objets de butin.',
+    text: 'Votre journée, votre mois ou votre année : expérience par personnage, kamas, combats, challenges et tout le butin ramassé.',
+  },
+  {
+    id: 'combats',
+    label: 'Combats',
+    src: IMG.historyFights,
+    alt: 'Fenêtre Historique, onglet Combats : combats du jour regroupés par donjon, Pâturages des Bouftous et La Skouale Sèche.',
+    text: 'Chaque combat, sa durée et son issue, regroupés par donjon. Recherche par ennemi, allié ou objet.',
+  },
+  {
+    id: 'achats',
+    label: 'Achats',
+    src: IMG.historyPurchases,
+    alt: "Fenêtre Historique, onglet Achats : ventes à l'Hôtel de Vente et achats jour par jour, avec le montant en kamas.",
+    text: "Achats et ventes à l'Hôtel de Vente, jour par jour. Recherche par objet ou par date.",
+  },
+  {
+    id: 'echanges',
+    label: 'Échanges',
+    src: IMG.historyTrades,
+    alt: 'Fenêtre Historique, onglet Échanges : objets et kamas cédés ou acquis, échange par échange.',
+    text: 'Ce que vous avez donné et reçu, en objets et en kamas, personnage par personnage.',
+  },
+  {
+    id: 'pactes',
+    label: 'Pactes',
+    src: IMG.historyPacts,
+    alt: "Fenêtre Historique, onglet Pactes : recherche par objet ou par date, aucune extraction enregistrée pour l'instant.",
+    text: "Les extractions de pacte et ce qu'elles ont rapporté.",
+  },
+];
+
+/**
+ * Page d'accueil : présentation de l'overlay de bureau, rubrique par rubrique, puis
+ * téléchargement. Seuls la version et les tailles sont dynamiques (`OverlayReleaseService`).
+ */
+@Component({
+  selector: 'app-landing',
+  imports: [
+    FeatureSectionComponent,
+    ImageZoomComponent,
+    OverlayDownloadComponent,
+    SectionRailComponent,
+    SiteFooterComponent,
+    SiteHeaderComponent,
+    ToggleGroupComponent,
+  ],
+  templateUrl: './landing.component.html',
+  styleUrl: './landing.component.css',
+})
+export class LandingComponent {
+  protected readonly release = inject(OverlayReleaseService);
+  protected readonly img = IMG;
+  protected readonly logo = APP_LOGO;
+  protected readonly rail = RAIL;
+  protected readonly combatSpecs = COMBAT_SPECS;
+  protected readonly lootSpecs = LOOT_SPECS;
+  protected readonly alertSpecs = ALERT_SPECS;
+  protected readonly alertTabs = ALERT_TABS;
+  protected readonly historyTabs = HISTORY_TABS;
+
+  protected readonly alertTab = signal('drop');
+  protected readonly historyTab = signal('combats');
+  protected readonly alertShot = computed(() => pick(ALERT_TABS, this.alertTab()));
+  protected readonly historyShot = computed(() => pick(HISTORY_TABS, this.historyTab()));
+
+  constructor() {
+    // Précharge les captures de l'historique : la bascule d'onglet ne clignote pas.
+    afterNextRender(() => {
+      for (const tab of HISTORY_TABS) new Image().src = tab.src;
+    });
+  }
+}
+
+function pick(tabs: readonly ShotTab[], id: string): ShotTab {
+  return tabs.find((tab) => tab.id === id) ?? tabs[0];
+}

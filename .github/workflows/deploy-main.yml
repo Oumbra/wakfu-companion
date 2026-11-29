@@ -15,13 +15,10 @@ on:
 permissions:
   contents: read
 
-# Groupe de concurrence PROPRE au déploiement de production — jamais le même que
-# celui de `deploy-preview.yml`. Un groupe est un espace de noms à l'échelle du
-# DÉPÔT, pas du workflow : partager `preview-deploy` entre les deux sérialisait
-# prod et preview (l'une attendait l'autre sans raison), et surtout GitHub ne
-# garde qu'UN SEUL run en attente par groupe — un push sur `claude/dev` pendant
-# qu'un déploiement tournait pouvait donc annuler silencieusement le
-# déploiement de production qui patientait derrière.
+# Depuis le 2026-11-29, chaque push sur `main` part en production : il n'y a plus de branche de
+# travail, de preview ni de branche de release. Le job `ci` (ci.yml) passe avant le déploiement :
+# un commit qui casse le build ou les tests arrive sur `main` mais n'est pas déployé.
+# Deux déploiements ne tournent jamais en même temps (pas d'annulation : chaque push est livré).
 concurrency:
   group: main-deploy
   cancel-in-progress: false
@@ -84,12 +81,9 @@ jobs:
           npm ci --ignore-scripts
           npm rebuild esbuild workerd
 
-      - name: Generate data tables
-        run: npm run generate
-
-      # Branche Neon de PRODUCTION (voir server/README.md) : DATABASE_URL,
-      # secret distinct de DATABASE_URL_PREVIEW (utilisé par la preview, voir
-      # deploy-preview.yml). Migrations jouées AVANT le build/déploiement du front.
+      # Branche Neon de PRODUCTION (voir server/README.md), seule base depuis le
+      # 2026-11-29 (la preview n'en a plus). Migrations jouées AVANT le
+      # build/déploiement du front.
       - name: Run DB migrations (production)
         run: npm run db:migrate
         env:
@@ -109,13 +103,6 @@ jobs:
       # convient donc telle quelle.
       - name: Build
         run: npx ng build
-
-      # Icônes wakassets publiées en fichiers statiques sous /api/v1/icons (+ _routes.json qui sort
-      # ce chemin des Functions) : plus aucune invocation de Function par icône affichée — le
-      # quota quotidien a été dépassé le 2026-09-23 (projet en « Fail open » : toute l'API servait
-      # index.html). Détails : tools/bundle-wakassets-icons.mjs.
-      - name: Bundle wakassets icons
-        run: node tools/bundle-wakassets-icons.mjs dist/wakfu-companion/browser
 
       # Rend DATABASE_URL disponible à l'exécution dans les Pages
       # Functions (functions/api/v1/*, context.env.DATABASE_URL) — distinct
@@ -140,7 +127,7 @@ jobs:
       # Identifiants OAuth Discord/Google + origine publique (lot 5, prompt 5.1, voir
       # functions/api/_auth.ts). Chaque secret est poussé SEULEMENT s'il est défini : tant qu'une
       # application OAuth n'est pas créée côté fournisseur, les routes /auth/{provider}/* répondent
-      # 503 « fournisseur non configuré » et le reste de l'application (mode invité) est intact —
+      # 503 « fournisseur non configuré » —
       # jamais un déploiement en échec pour un secret manquant.
       - name: Push OAuth secrets to Cloudflare Pages (production)
         run: |
@@ -157,16 +144,8 @@ jobs:
           push_secret GOOGLE_CLIENT_SECRET "$GOOGLE_CLIENT_SECRET"
           push_secret PUBLIC_BASE_URL "$PUBLIC_BASE_URL"
           push_secret RATE_LIMIT_SALT "$RATE_LIMIT_SALT"
-          push_secret APP_TOKEN_SECRET "$APP_TOKEN_SECRET"
-          push_secret TURNSTILE_SITE_KEY "$TURNSTILE_SITE_KEY"
-          push_secret TURNSTILE_SECRET_KEY "$TURNSTILE_SECRET_KEY"
         env:
           RATE_LIMIT_SALT: ${{ secrets.RATE_LIMIT_SALT }}
-          # Jeton d'application + Turnstile (server/http/app-token.ts, turnstile.ts) : la clé de
-          # site est publique (variable GitHub), le secret Turnstile et le secret HMAC non.
-          APP_TOKEN_SECRET: ${{ secrets.APP_TOKEN_SECRET }}
-          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
-          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
           DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
           DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}

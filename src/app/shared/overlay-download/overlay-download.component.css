@@ -1,160 +1,119 @@
 :host {
+  position: relative;
   display: block;
+  background: rgba(13, 17, 23, 0.9);
+  border: 1px solid #263140;
+  padding: 26px;
+  min-width: 0;
 }
-
-.overlay-download {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.od-text {
-  margin: 0;
-  color: var(--text-color);
-  line-height: 1.5;
-}
-
-.od-hint {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.85rem;
-  line-height: 1.45;
-}
-
-/* macOS / mobile : l'overlay n'y existe pas — encadré d'information, pas une erreur. */
-.od-notice {
-  margin: 0;
-  padding: 8px 12px;
-  border-left: 3px solid var(--accent);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  color: var(--text-bright);
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-
-.od-platforms {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 8px 0;
-}
-
-/* Deux boutons de même taille, centrés. Gabarit global `button` (hauteur 28px) remplacé. */
-.od-platform {
-  width: min(160px, calc(50% - 6px));
+/* Équerres cyan (haut gauche) et violette (bas droite). */
+:host::before {
+  content: '';
+  position: absolute;
+  inset: -1px auto auto -1px;
+  width: 40px;
   height: 40px;
-  gap: 8px;
-  padding: 0 16px;
-  border-radius: 20px;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text-color);
-  font-size: 0.95rem;
-  cursor: pointer;
+  border-top: 2px solid var(--cyan);
+  border-left: 2px solid var(--cyan);
 }
-.od-platform:hover {
-  border-color: var(--accent);
+:host::after {
+  content: '';
+  position: absolute;
+  inset: auto -1px -1px auto;
+  width: 40px;
+  height: 40px;
+  border-bottom: 2px solid var(--violet);
+  border-right: 2px solid var(--violet);
 }
-.od-platform.active {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  color: var(--text-bright);
-  font-weight: 600;
+.os-panel {
+  margin-top: 24px;
+  display: grid;
+  gap: 18px;
 }
-.od-os-logo {
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
-  flex: none;
-}
-
-.od-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-/* Liens de téléchargement habillés en boutons — même rendu que `.account-btn` (onglet Connexion),
-   à reporter si celui-ci change. */
-.od-btn {
+.dl-main {
+  justify-self: start;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--panel-header-bg);
-  color: var(--text-color);
-  font-size: 0.9rem;
+  gap: 12px;
+  padding: 13px 20px;
+  background: var(--cyan);
+  color: #021015;
+  font-family: var(--f-body);
+  font-weight: 700;
+  font-size: 1rem;
   text-decoration: none;
-  cursor: pointer;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
 }
-.od-btn:hover {
-  border-color: var(--accent);
+.dl-main:hover {
+  filter: brightness(1.12);
 }
-.od-btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
+.dl-main img {
+  width: 24px;
+  height: 24px;
 }
-.od-btn.primary:hover {
-  filter: brightness(1.1);
-}
-.od-btn.small {
-  flex-shrink: 0;
-  padding: 5px 11px;
+.dl-main small {
+  font-weight: 400;
+  opacity: 0.7;
   font-size: 0.82rem;
 }
-/* Logo de l'overlay (celui du site) devant le libellé du bouton, légèrement plus grand que le
-texte pour animer le bouton. */
-.od-btn-logo {
+.dl-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  background: #141a22;
+  color: var(--fg);
+  border: 1px solid #2a3442;
+  font-family: var(--f-body);
+  font-weight: 500;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+.dl-ghost:hover {
+  border-color: var(--cyan);
+}
+.dl-ghost img {
   width: 22px;
   height: 22px;
-  margin: -3px 0;
-  object-fit: contain;
-  flex: none;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
 }
-.od-btn-size {
-  font-size: 0.78rem;
-  font-weight: 400;
-  opacity: 0.8;
+.dl-ghost small {
+  color: var(--muted);
+  font-size: 0.8rem;
 }
-
-.od-command {
+.dl-actions {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 6px 6px 12px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--panel-header-bg);
-  min-width: 0;
+  flex-wrap: wrap;
+  gap: 10px;
 }
-.od-command-text {
-  flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-  white-space: nowrap;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.82rem;
-  color: var(--text-bright);
-}
-
-.od-steps {
+.os-steps {
   margin: 0;
-  padding-left: 20px;
-  color: var(--text-color);
-  font-size: 0.88rem;
-  line-height: 1.5;
+  padding-left: 1.3em;
+  display: grid;
+  gap: 6px;
+  color: #c9d3de;
+  font-size: 0.95rem;
 }
-
-.od-link {
-  color: var(--accent);
+code {
+  font-family: var(--f-mono);
+  font-size: 0.88em;
+  color: var(--fg);
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.hint a {
+  color: var(--cyan);
+}
+.dl-foot {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }

@@ -5,7 +5,6 @@ import {
   isTrustedGithubDownloadUrl,
   overlayAssetUrl,
 } from '../../../../../server/overlay/release';
-import { authenticate } from '../../../_auth';
 import { loadOverlayRelease } from '../../../_overlay';
 import type { Env } from '../../../_types';
 
@@ -18,23 +17,15 @@ const ASSET_CACHE_SECONDS = 24 * 60 * 60;
 // le navigateur enregistre directement `wakfu-companion-overlay.exe` (Windows) ou
 // `wakfu-companion-overlay` (Linux) — voir `server/overlay/release.ts`.
 //
-// Réservé aux comptes connectés (session du site ou jeton de l'overlay) : l'encart n'est proposé
-// qu'aux utilisateurs connectés, et le relais ne doit pas servir de miroir public à des dizaines de
-// Mo par requête. Appelé par une navigation (lien de téléchargement), pas un fetch : une session
-// expirée renvoie donc vers l'onglet Connexion plutôt que vers un JSON d'erreur.
+// Public, sans connexion (page d'accueil du site) : le binaire est mis en cache un jour en
+// périphérie, GitHub n'est donc pas sollicité à chaque téléchargement, et ne voit jamais l'adresse
+// IP du visiteur.
 export const onRequestGet: PagesFunction<Env> = async (context) => {
   const platform = String(context.params['platform'] ?? '');
   if (!isOverlayPlatform(platform)) {
     return new Response(JSON.stringify({ error: 'plateforme inconnue' }), {
       status: 404,
       headers: { 'content-type': 'application/json' },
-    });
-  }
-
-  if (!(await authenticate(context.request, context.env))) {
-    return new Response(null, {
-      status: 302,
-      headers: { location: '/account', 'cache-control': 'no-store' },
     });
   }
 

@@ -4,87 +4,17 @@ import { createDb } from '../../../../server/db/client';
 import { pactExtractionItems, pactExtractions } from '../../../../server/db/schema';
 import {
   MAX_HISTORY_BATCH,
-  parsePactExtractionsBatch,
   encodePageCursor,
   parsePageQuery,
-} from '../../../../server/history/parse';
-import { ingestPactExtractions } from '../../../../server/history/ingest';
-import {
-  MAX_PACT_EXTRACTIONS_PER_ACCOUNT,
-  checkHistoryQuota,
-  loadKnownReferences,
-} from '../../../../server/history/guards';
-import { processHistoryBatch } from '../../../../server/history/batch';
+} from '../../../../server/history/page-query';
 import { beforeCursor } from '../../../../server/history/page-cursor';
-import { historyStorageDeps } from '../../../../server/history/storage';
-import { readJsonBodyLimited } from '../../../../server/http/body';
-import { enforceUserRateLimit, internalErrorResponse } from '../../../../server/http/api-guards';
-import { authenticate, json, jsonError, requireCsrf, unauthenticated } from '../../_auth';
+import { authenticate, json, jsonError, unauthenticated } from '../../_auth';
 import type { Env } from '../../_types';
 
 /**
- * Historique d'extractions de pacte du compte — même séquence en trois temps que les combats/
- * échanges (`insert` → `select` → `insert` des lignes filles) et pour la même raison : faute de
- * transaction avec le driver `neon-http`, seule une écriture des filles indépendante de la question
- * « le parent vient-il d'être créé ? » se répare toute seule au rejeu. Voir
- * `server/history/ingest.ts` pour le détail (`ingestTrades` est le gabarit le plus proche : une
- * extraction de pacte n'a qu'un seul "côté", contrairement à un échange).
+ * Historique d'extractions de pacte du compte, en lecture seule (récupération par l'overlay pendant
+ * la période d'import) : lecture paginée par curseur, la plus récente d'abord.
  */
-
-const MAX_PAYLOAD_BYTES = 1024 * 1024;
-
-export const onRequestPost: PagesFunction<Env> = async (context) => {
-  try {
-    const auth = await authenticate(context.request, context.env);
-    if (!auth) return unauthenticated();
-    if (!(await requireCsrf(context.request, auth))) return jsonError('jeton CSRF invalide', 403);
-    // Limite de débit par compte (server/http/api-guards.ts) — avant toute lecture du corps.
-    const limited = await enforceUserRateLimit(auth.store, 'history:write', auth.user.id);
-    if (limited) return limited;
-
-    const body = await readJsonBodyLimited(context.request, MAX_PAYLOAD_BYTES);
-    if (!body.ok) return jsonError(body.error, body.status);
-    // Volume écrit par compte, en octets (lot 6 de l'audit du 2026-09-23) — voir api-guards.ts.
-    const heavy = await enforceUserRateLimit(
-      auth.store,
-      'history:write-bytes',
-      auth.user.id,
-      new Date(),
-      body.bytes,
-    );
-    if (heavy) return heavy;
-
-    const db = createDb(context.env.DATABASE_URL);
-    const userId = auth.user.id;
-    // Validation PAR ENTRÉE (entrées invalides ignorées, listées dans `rejected`), références,
-    // quota, écriture : voir server/history/batch.ts.
-    const outcome = await processHistoryBatch(
-      body.value,
-      new Date(),
-      {
-        parse: parsePactExtractionsBatch,
-        quotaLabel: "d'extractions de pacte",
-        quota: MAX_PACT_EXTRACTIONS_PER_ACCOUNT,
-      },
-      {
-        loadKnownReferences: (entries) => loadKnownReferences(db, entries),
-        withinQuota: (keys) =>
-          checkHistoryQuota(db, pactExtractions, userId, keys, MAX_PACT_EXTRACTIONS_PER_ACCOUNT),
-        ingest: (entries) => ingestPactExtractions(db, userId, entries),
-        storage: historyStorageDeps(
-          db,
-          pactExtractions,
-          userId,
-          context.env.HISTORY_STORAGE_CEILING_MB,
-        ),
-      },
-    );
-    return json(outcome.body, outcome.status);
-  } catch (error) {
-    // Jamais le message Postgres au client : journalisé côté serveur, 500 générique.
-    return internalErrorResponse('history/pacts POST', error);
-  }
-};
 
 export const onRequestGet: PagesFunction<Env> = async (context) => {
   const auth = await authenticate(context.request, context.env);

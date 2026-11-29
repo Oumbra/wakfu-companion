@@ -1,110 +1,69 @@
-<div class="overlay-download">
-  <p class="od-text">{{ 'overlay.download.intro' | t }}</p>
+<app-toggle-group
+  variant="pill"
+  ariaLabel="Système"
+  [options]="platforms"
+  [value]="platform()"
+  (valueChange)="selectPlatform($event)"
+/>
 
-  @if (overlay.clientOs === 'mac') {
-    <p class="od-notice" role="status">{{ 'overlay.download.unsupportedMac' | t }}</p>
-  } @else if (overlay.clientOs === 'other') {
-    <p class="od-notice" role="status">{{ 'overlay.download.unsupportedOther' | t }}</p>
-  }
-
-  <div class="od-platforms" role="group" [attr.aria-label]="'overlay.download.platformLabel' | t">
-    @for (option of platforms; track option) {
-      <button
-        type="button"
-        class="od-platform"
-        [class.active]="platform() === option"
-        [attr.aria-pressed]="platform() === option"
-        (click)="platform.set(option)"
-      >
-        <img class="od-os-logo" [src]="osLogos[option]" alt="" />
-        {{ 'overlay.download.platform.' + option | t }}
-      </button>
-    }
-  </div>
-
-  @switch (platform()) {
-    @case ('windows') {
-      <div class="od-actions">
-        <a
-          class="od-btn primary"
-          [href]="overlay.downloadUrl('windows')"
-          download="wakfu-companion-overlay.exe"
-          (click)="onDownload()"
-        >
-          <img class="od-btn-logo" [src]="overlayLogo" alt="" />
-          {{ 'overlay.download.windowsAction' | t }}
-          @if (sizeLabel('windows'); as size) {
-            <span class="od-btn-size">{{ size }}</span>
-          }
-        </a>
-      </div>
-      <ol class="od-steps">
-        <li>{{ 'overlay.download.windowsStep1' | t }}</li>
-        <li>{{ 'overlay.download.windowsStep2' | t }}</li>
-        <li>{{ 'overlay.download.pairStep' | t }}</li>
-      </ol>
-    }
-    @case ('linux') {
-      <p class="od-hint">{{ 'overlay.download.linuxCommandLabel' | t }}</p>
-      <div class="od-command">
-        <code class="od-command-text">{{ overlay.linuxInstallCommand }}</code>
-        <button
-          type="button"
-          class="od-btn small"
-          [appTooltip]="'overlay.download.copyTooltip' | t"
-          tooltipPosition="top-right"
-          (click)="copyCommand()"
-        >
-          {{ (copied() ? 'overlay.download.copied' : 'overlay.download.copy') | t }}
-        </button>
-      </div>
-      <ol class="od-steps">
-        <li>{{ 'overlay.download.linuxStep1' | t }}</li>
-        <li>{{ 'overlay.download.linuxStep2' | t }}</li>
-        <li>{{ 'overlay.download.pairStep' | t }}</li>
-      </ol>
-      <div class="od-actions">
-        <a
-          class="od-btn"
-          [href]="overlay.linuxInstallScriptPath"
-          download="install-wakfu-companion-overlay.sh"
-          [appTooltip]="'overlay.download.linuxScriptTooltip' | t"
-          [tooltipMultiline]="true"
-          (click)="onDownload()"
-        >
-          <img class="od-btn-logo" [src]="overlayLogo" alt="" />
-          {{ 'overlay.download.linuxScriptAction' | t }}
-        </a>
-        <a
-          class="od-btn"
-          [href]="overlay.downloadUrl('linux')"
-          download="wakfu-companion-overlay"
-          [appTooltip]="'overlay.download.linuxBinaryTooltip' | t"
-          [tooltipMultiline]="true"
-          (click)="onDownload()"
-        >
-          {{ 'overlay.download.linuxBinaryAction' | t }}
-          @if (sizeLabel('linux'); as size) {
-            <span class="od-btn-size">{{ size }}</span>
-          }
-        </a>
-      </div>
-    }
-  }
-
-  <p class="od-hint">
-    @if (versionLabel(); as version) {
-      {{ version }}
-      @if (overlay.release()?.notesUrl; as notesUrl) {
-        ·
-        <a class="od-link" [href]="notesUrl" target="_blank" rel="noopener noreferrer">{{
-          'overlay.download.notes' | t
-        }}</a>
+@if (platform() === 'windows') {
+  <div class="os-panel">
+    <a class="dl-main" [href]="release.downloadUrl('windows')" download>
+      <img [src]="logo" alt="" width="24" height="24" />Télécharger pour Windows
+      @if (release.installedSize('windows'); as size) {
+        <small>{{ size }}</small>
       }
-      ·
-    } @else if (overlay.releaseState() === 'error') {
-      {{ 'overlay.download.versionUnavailable' | t }} ·
+    </a>
+    <ol class="os-steps">
+      <li>Lancez <code>wakfu-companion-overlay.exe</code>, rien à installer ni à décompresser.</li>
+      <li>
+        Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur « Informations
+        complémentaires » puis « Exécuter quand même ».
+      </li>
+    </ol>
+  </div>
+} @else {
+  <div class="os-panel">
+    <p class="hint">Installation en une commande, à coller dans un terminal :</p>
+    <app-copy-command [command]="release.linuxInstallCommand" />
+    <ol class="os-steps">
+      <li>
+        Le script télécharge la dernière version, vérifie son intégrité, l'installe dans
+        <code>~/.local/bin</code> et l'ajoute au menu des applications, sans droits administrateur.
+      </li>
+      <li>
+        L'overlay se lance ensuite tout seul ; plus tard, retrouvez-le dans le menu des applications
+        (« Wakfu Companion Overlay »).
+      </li>
+    </ol>
+    <div class="dl-actions">
+      <a class="dl-ghost" [href]="release.linuxInstallScriptPath" download>
+        <img [src]="logo" alt="" width="22" height="22" />Télécharger le script d'installation
+      </a>
+      <a class="dl-ghost" [href]="release.downloadUrl('linux')" download>
+        Binaire seul
+        @if (release.installedSize('linux'); as size) {
+          <small>{{ size }}</small>
+        }
+      </a>
+    </div>
+  </div>
+}
+
+<p class="hint dl-foot">
+  @switch (release.releaseState()) {
+    @case ('ready') {
+      <span>{{ release.versionLabel() }}</span>
+      @if (release.release()?.notesUrl; as notesUrl) {
+        · <a [href]="notesUrl" target="_blank" rel="noopener noreferrer">nouveautés</a>
+      }
     }
-    {{ 'overlay.download.autoUpdate' | t }}
-  </p>
-</div>
+    @case ('error') {
+      <span>Numéro de version indisponible pour le moment</span>
+    }
+    @default {
+      <span>Recherche de la dernière version…</span>
+    }
+  }
+  · L'overlay se met ensuite à jour seul.
+</p>

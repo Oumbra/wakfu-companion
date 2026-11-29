@@ -38,23 +38,26 @@
  *   - compte Ankama (x#NNNN) → anonymeNN#NNNN
  * Le pseudonyme du mainteneur est traité comme les autres : il n'apparaît dans aucune fixture.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const projectRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 function walk(dir) {
+  if (!existsSync(dir)) return [];
   return readdirSync(dir).flatMap((name) => {
     const full = path.join(dir, name);
     return statSync(full).isDirectory() ? walk(full) : [full];
   });
 }
 
+// Les fixtures sont facultatives : le dépôt n'en contient plus depuis le retrait de l'application
+// Angular (2026-11-29), mais toute fixture rajoutée sous tests/ repasse par ces contrôles.
 const logFixtures = [
   path.join(projectRoot, 'tests', 'wakfu.log'),
   ...walk(path.join(projectRoot, 'tests', 'logs')).filter((f) => f.endsWith('.log')),
-];
+].filter((file) => existsSync(file));
 const exportFixture = path.join(projectRoot, 'tests', 'wakfu-companion-export.json');
 
 let failures = 0;
@@ -162,7 +165,7 @@ for (const file of logFixtures) {
 }
 
 // 8. Export de référence : pseudo du profil et noms de personnages du roster.
-{
+if (existsSync(exportFixture)) {
   const data = JSON.parse(readFileSync(exportFixture, 'utf-8')).data ?? {};
   const names = [
     data.profile?.pseudo,

@@ -1,5 +1,42 @@
 # Serveur — Cloudflare Pages Functions + Neon
 
+## État au 2026-11-29 : API réduite à la récupération de l'historique
+
+L'application web a été remplacée par l'overlay de bureau (dépôt `wakfu-companion-overlay`), qui
+garde ses données sur l'ordinateur du joueur. Le serveur ne sert plus qu'à deux choses :
+
+- **la page d'accueil** : `GET /api/v1/overlay/latest` (dernière version publiée et tailles des
+  installeurs) et `GET /api/v1/overlay/download/{windows,linux}` (relais public du téléchargement
+  GitHub Releases, sans connexion) ;
+- **la récupération de l'historique des comptes non migrés, jusqu'à janvier 2027** : OAuth
+  Discord/Google (`auth/[provider]/start|callback`), `GET /auth/me`, appairage natif
+  (`auth/native/{pairing,pair,claim,poll,session}`), lecture paginée
+  `GET /history/{fights,purchases,trades,pacts}`, `POST /history/imported` et `GET /settings` en
+  lecture seule (validation du jeton des overlays installés avant le 2026-11-29, copie unique des
+  anciens réglages dans l'overlay à jour).
+
+Supprimés le 2026-11-29 : écriture de l'historique (`POST`/`DELETE` sur `/history/*`,
+`history/stats`), écriture des réglages (`PATCH`/`PUT /settings`), catalogue (`catalog/*`, `items`, `monsters`,
+`monster-families`, `monster-loot`, `dungeons`, `game-servers`), relais d'icônes (`icons`), jeton
+d'application (`app/token`), gestion du compte (`auth/{logout,sessions,account,export}`) et
+Turnstile, ainsi que les scripts d'import du catalogue et de rattrapage, et `GET /health` (appelé
+par aucun workflow ni par l'overlay).
+
+**Un seul environnement, la production.** Plus de branche `claude/dev`, de preview, de branche
+Neon de preview ni de branche de release : chaque push sur `main` passe la CI puis se déploie
+(`deploy-main.yml`). `/pair` et les routes d'auth et d'historique se testent en local. Les
+sections ci-dessous qui décrivent la preview, les secrets `*_PREVIEW`, `release.yml` et la
+protection de `main` par PR obligatoire sont historiques.
+
+**Le schéma et les migrations (`server/db/`) restent inchangés** pendant la période de
+récupération : la base de production est celle des comptes à migrer. Les purges RGPD planifiées
+(`rgpd-purges.yml`) continuent. En janvier 2027 : arrêt des Functions d'auth et d'historique, puis
+suppression de la base Neon.
+
+La suite de ce document est l'historique des lots ; elle décrit aussi des fichiers et endpoints
+qui n'existent plus.
+
+
 Ce document couvre la mise en route pratique et les décisions d'architecture
 réellement mises en œuvre.
 

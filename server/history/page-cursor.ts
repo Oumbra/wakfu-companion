@@ -1,6 +1,6 @@
 import { and, eq, lt, or, type SQL } from 'drizzle-orm';
 import type { PgColumn } from 'drizzle-orm/pg-core';
-import type { PageQuery } from './parse';
+import type { PageQuery } from './page-query';
 
 /**
  * Condition « strictement avant le curseur » pour un tri `(horodatage desc, id desc)`. Avec un

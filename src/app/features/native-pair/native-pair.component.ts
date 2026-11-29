@@ -3,8 +3,8 @@ import { ApiClientService } from '../../core/api/api-client.service';
 import { AuthProvider, AuthService } from '../../core/auth/auth.service';
 import { AuthProviderButtonsComponent } from '../../shared/auth-provider-buttons/auth-provider-buttons.component';
 import { CodeInputComponent } from '../../shared/code-input/code-input.component';
-import { I18nService } from '../../core/services/i18n.service';
-import { TranslatePipe } from '../../shared/translate.pipe';
+import { SiteFooterComponent } from '../../shared/site-footer/site-footer.component';
+import { SiteHeaderComponent } from '../../shared/site-header/site-header.component';
 
 type ClaimState =
   'idle' | 'confirming' | 'done' | 'invalid' | 'rateLimited' | 'browserSessionRequired' | 'error';
@@ -39,10 +39,10 @@ const CODE_LENGTH = 8;
 const INFO_DEBOUNCE_MS = 300;
 
 /**
- * Page d'appairage d'un client natif (overlay, lot L4 de `wakfu-companion-overlay` —
- * `docs/plan-architecture.md` §7.2 de ce dépôt). Volontairement HORS du système i18n/
- * `NavigationService` (voir app.routes.ts) : ce n'est pas une vue du tableau de bord mais un écran
- * ponctuel type "device flow".
+ * Page d'appairage de l'overlay (`/pair`), ouverte par le bouton « Récupérer mon historique en
+ * ligne » de l'overlay pendant la période d'import : l'utilisateur se connecte à son ancien compte,
+ * resaisit le code affiché par l'overlay et confirme ; l'overlay reçoit alors un jeton qui ne sert
+ * qu'à télécharger l'historique du compte.
  *
  * **Anti-hameçonnage (audit sécurité du 2026-09-23)** : un flux « device code » est la cible
  * classique d'un hameçonnage — un tiers lance lui-même un appairage, puis envoie à la victime le
@@ -59,13 +59,17 @@ const INFO_DEBOUNCE_MS = 300;
  */
 @Component({
   selector: 'app-native-pair',
-  imports: [TranslatePipe, AuthProviderButtonsComponent, CodeInputComponent],
+  imports: [
+    AuthProviderButtonsComponent,
+    CodeInputComponent,
+    SiteFooterComponent,
+    SiteHeaderComponent,
+  ],
   templateUrl: './native-pair.component.html',
   styleUrl: './native-pair.component.css',
 })
 export class NativePairComponent implements OnDestroy {
   private readonly api = inject(ApiClientService);
-  private readonly i18n = inject(I18nService);
   protected readonly auth = inject(AuthService);
 
   protected readonly codeLength = CODE_LENGTH;
@@ -94,6 +98,7 @@ export class NativePairComponent implements OnDestroy {
 
   constructor() {
     this.stripCodeFromUrl();
+    void this.auth.init();
   }
 
   ngOnDestroy(): void {
@@ -107,12 +112,12 @@ export class NativePairComponent implements OnDestroy {
     this.scheduleInfo(value);
   }
 
-  /** Pays lisible (nom dans la langue courante) à partir du code ISO fourni par Cloudflare. */
+  /** Pays lisible (nom en français) à partir du code ISO fourni par Cloudflare. */
   protected countryLabel(country: string | null): string {
-    if (!country || country === 'XX') return this.i18n.t('nativePair.info.unknown');
-    if (country === 'T1') return this.i18n.t('nativePair.info.tor');
+    if (!country || country === 'XX') return 'Inconnu';
+    if (country === 'T1') return 'Réseau Tor';
     try {
-      const names = new Intl.DisplayNames([this.i18n.locale()], { type: 'region' });
+      const names = new Intl.DisplayNames(['fr'], { type: 'region' });
       const name = names.of(country);
       return name && name !== country ? `${name} (${country})` : country;
     } catch {
@@ -122,8 +127,8 @@ export class NativePairComponent implements OnDestroy {
 
   /** Âge de la demande, arrondi à la minute au-delà de 60 s. */
   protected ageLabel(seconds: number): string {
-    if (seconds < 60) return this.i18n.t('nativePair.info.ageSeconds', { n: Math.max(0, seconds) });
-    return this.i18n.t('nativePair.info.ageMinutes', { n: Math.floor(seconds / 60) });
+    if (seconds < 60) return `il y a ${Math.max(0, seconds)} s`;
+    return `il y a ${Math.floor(seconds / 60)} min`;
   }
 
   private scheduleInfo(code: string): void {

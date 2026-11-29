@@ -25,65 +25,13 @@ function sleep(ms: number): Promise<void> {
 }
 
 /**
- * Client HTTP centralisé pour l'API (`/api/v1/*`, voir server/README.md) —
- * lot 3.1, prompt "core/api/api-client.service.ts : fetch centralisé (base
- * URL, timeout, retry, credentials: 'include', gestion du hors-ligne)".
- *
- * URL relative (`/api/v1`, pas d'origine absolue) : front et API sont
- * servis depuis la MÊME origine (voir server/README.md §Architecture) —
- * aucun besoin de configurer une base URL par environnement, et ça évite
- * tout souci CORS.
- *
- * `credentials: 'include'` dès maintenant même si aucun cookie de session
- * n'existe encore (lot 5, authentification) : évite d'avoir à revisiter cet
- * appel plus tard, sans coût (un `fetch` sans cookie à envoyer se comporte
- * normalement).
+ * Client HTTP de l'API (`/api/v1/*`), servie depuis la même origine que le site (pas de CORS, pas
+ * de base d'URL par environnement). `credentials: 'include'` : la page d'appairage s'appuie sur le
+ * cookie de session posé par la connexion Discord/Google.
  */
 @Injectable({ providedIn: 'root' })
 export class ApiClientService {
   private readonly baseUrl = '/api/v1';
-  private unauthorizedHandler: (() => void) | null = null;
-  private appTokenRefreshHandler: (() => Promise<boolean>) | null = null;
-
-  /**
-   * Point d'accroche unique pour le `401` (lot 5, prompt 5.2 : « intercepteur
-   * HTTP : sur 401, bascule proprement en mode invité plutôt que de
-   * planter »). Cette application n'utilise pas `HttpClient` — tout passe par
-   * ce service — donc l'équivalent d'un intercepteur est ici, et il couvre
-   * ainsi TOUS les appels API, pas seulement ceux d'`AuthService`.
-   *
-   * Enregistré par `AuthService` ; volontairement pas une injection directe
-   * d'`AuthService` ici, qui créerait une dépendance circulaire (AuthService →
-   * ApiClientService → AuthService).
-   */
-  setUnauthorizedHandler(handler: () => void): void {
-    this.unauthorizedHandler = handler;
-  }
-
-  private notifyIfUnauthorized(status: number): void {
-    if (status === 401) this.unauthorizedHandler?.();
-  }
-
-  /**
-   * Point d'accroche du jeton d'application (voir `AppTokenService`, même principe que
-   * `setUnauthorizedHandler`, même raison de ne pas injecter le service ici) : un `403` portant le
-   * code `app_token_required` sur une route référentiel déclenche une demande de jeton, puis la
-   * requête est rejouée une seule fois. Le rappel renvoie `false` si aucun jeton n'a pu être
-   * obtenu — la requête échoue alors normalement, sans nouvelle tentative.
-   */
-  setAppTokenRefreshHandler(handler: () => Promise<boolean>): void {
-    this.appTokenRefreshHandler = handler;
-  }
-
-  /** Vrai si cette réponse 403 réclame un jeton d'application (corps `{ code: 'app_token_required' }`). */
-  private async isAppTokenRequired(response: Response): Promise<boolean> {
-    try {
-      const body = (await response.clone().json()) as { code?: unknown };
-      return body?.code === 'app_token_required';
-    } catch {
-      return false;
-    }
-  }
 
   /**
    * GET JSON avec retry (backoff simple) et timeout. Pas de retry sur une
@@ -102,7 +50,6 @@ export class ApiClientService {
     const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     const retries = options?.retries ?? DEFAULT_RETRIES;
     let lastError: ApiError = { kind: 'network' };
-    let appTokenRetried = false;
 
     for (let attempt = 0; attempt <= retries; attempt++) {
       const controller = new AbortController();
@@ -116,21 +63,6 @@ export class ApiClientService {
 
         if (!response.ok) {
           lastError = await httpError(response);
-          this.notifyIfUnauthorized(response.status);
-          if (
-            response.status === 403 &&
-            !appTokenRetried &&
-            this.appTokenRefreshHandler &&
-            (await this.isAppTokenRequired(response))
-          ) {
-            // Jeton d'application absent ou expiré : on le (re)demande et on rejoue cette même
-            // tentative (pas une de plus, pas de délai) — une seule fois par appel.
-            appTokenRetried = true;
-            if (await this.appTokenRefreshHandler()) {
-              attempt--;
-              continue;
-            }
-          }
           if (response.status >= 400 && response.status < 500) break;
         } else {
           return { ok: true, data: (await response.json()) as T };
@@ -154,12 +86,10 @@ export class ApiClientService {
    * dont on ne sait pas si elle a abouti ne doit pas être relancée
    * automatiquement.
    *
-   * Ajoute le jeton CSRF double-submit (`X-CSRF-Token`) attendu par les
-   * routes mutatives de l'API d'authentification (voir
-   * functions/api/_auth.ts) : il est lu dans le cookie `__Host-wc_csrf` (ou `wc_csrf`, ancien
-   * nom, voir `readCsrfCookie`), seul cookie
-   * d'authentification volontairement lisible en JS — le cookie de session,
-   * lui, est `httpOnly` et reste invisible d'ici.
+   * Ajoute le jeton CSRF double-submit (`X-CSRF-Token`) attendu par les routes mutatives de
+   * l'API d'authentification (voir functions/api/_auth.ts) : il est lu dans le cookie
+   * `__Host-wc_csrf` (ou `wc_csrf`, ancien nom, voir `readCsrfCookie`), seul cookie
+   * d'authentification lisible en JS — le cookie de session est `httpOnly`.
    */
   async requestJson<T>(
     path: string,
@@ -187,7 +117,6 @@ export class ApiClientService {
       clearTimeout(timer);
 
       if (!response.ok) {
-        this.notifyIfUnauthorized(response.status);
         return { ok: false, error: await httpError(response) };
       }
       // 204 ou corps vide : renvoyer `undefined` plutôt que planter sur un JSON absent.
