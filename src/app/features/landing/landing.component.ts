@@ -116,11 +116,15 @@ const LAYOUTS: readonly LayoutShot[] = [
     id: 'haut',
     label: 'Récap en haut',
     src: IMG.gameOverlay1280,
-    alt: "Wakfu avec l'overlay : le récap de session est placé en haut à gauche de l'écran.",
+    alt: "Wakfu avec l'overlay : récap en haut à gauche, panneau de combat sur le bord gauche, bandeau de suivi en haut au centre.",
     width: 1280,
     height: 696,
-    box: { x: 0, y: 5, width: 8.7, height: 7.8 },
-    caption: 'Le récap de session en haut à gauche, sous les boutons du jeu.',
+    boxes: [
+      { id: 'recap', label: 'Récap', x: 0, y: 4.5, width: 8.7, height: 8 },
+      { id: 'combat', label: 'Combat', x: 0, y: 29.5, width: 10.8, height: 17.5 },
+      { id: 'suivi', label: 'Suivi', x: 40.8, y: 1.8, width: 17.8, height: 5 },
+    ],
+    caption: 'Le récap en haut à gauche, sous les boutons du jeu.',
   },
   {
     id: 'bas',
@@ -129,8 +133,26 @@ const LAYOUTS: readonly LayoutShot[] = [
     alt: "Wakfu avec l'overlay : le récap de session est déplacé en bas à droite, à côté de la barre de sorts.",
     width: 1280,
     height: 696,
-    box: { x: 74.5, y: 92.3, width: 8.6, height: 7.6 },
+    boxes: [
+      { id: 'recap', label: 'Récap', x: 74.5, y: 92.3, width: 8.6, height: 7.6 },
+      { id: 'combat', label: 'Combat', x: 0, y: 34.5, width: 10.8, height: 28.8 },
+      { id: 'suivi', label: 'Suivi', x: 43.8, y: 1.8, width: 14.8, height: 5 },
+    ],
     caption: 'Le même récap glissé en bas à droite, à côté de la barre de sorts.',
+  },
+  {
+    id: 'droite',
+    label: 'Combat à droite',
+    src: IMG.gameLayoutRight1280,
+    alt: "Wakfu avec l'overlay : panneau de combat sur le bord droit, suivi en colonne sur le bord gauche, récap en bas à droite.",
+    width: 1280,
+    height: 696,
+    boxes: [
+      { id: 'recap', label: 'Récap', x: 74.5, y: 92.3, width: 8.6, height: 7.6 },
+      { id: 'combat', label: 'Combat', x: 88.8, y: 10.3, width: 11.2, height: 30.8 },
+      { id: 'suivi', label: 'Suivi', x: 0, y: 8.5, width: 2.8, height: 31.5 },
+    ],
+    caption: 'Combat collé à droite, suivi en colonne à gauche : le centre reste dégagé.',
   },
 ];
 

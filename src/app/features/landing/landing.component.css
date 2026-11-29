@@ -385,7 +385,7 @@
 }
 
 /* ---------- Personnalisation ---------- */
-.custom {
+.rub-full.custom {
   --hue: var(--rose);
 }
 .custom::before {

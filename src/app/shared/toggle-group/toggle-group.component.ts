@@ -13,7 +13,7 @@ export interface ToggleOption<T extends string = string> {
  * active, `(valueChange)` émet l'option cliquée. Trois habillages :
  * - `joined` : boutons accolés dans un cadre, l'actif rempli à la teinte `--hue` ;
  * - `chips` : boutons séparés, l'actif rempli à la teinte `--hue` ;
- * - `pill` : pilules larges avec icône, l'actif cerclé de cyan (choix du système).
+ * - `pill` : pilules larges avec icône, l'actif cerclé de la teinte `--hue` (cyan par défaut).
  */
 @Component({
   selector: 'app-toggle-group',

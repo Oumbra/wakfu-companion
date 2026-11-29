@@ -1,15 +1,21 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { ToggleGroupComponent } from '../toggle-group/toggle-group.component';
 
-/** Zone d'un panneau sur la capture, en pourcentage de sa largeur et de sa hauteur. */
+/**
+ * Zone d'un panneau sur la capture, en pourcentage de sa largeur et de sa hauteur. `id` relie les
+ * zones d'une disposition à l'autre : le cadre d'un même panneau glisse vers sa nouvelle place.
+ */
 export interface LayoutBox {
+  id: string;
+  /** Nom du panneau, affiché en étiquette contre le cadre. */
+  label: string;
   x: number;
   y: number;
   width: number;
   height: number;
 }
 
-/** Une disposition : capture plein écran et emplacement du panneau mis en évidence. */
+/** Une disposition : capture plein écran et emplacement des panneaux mis en évidence. */
 export interface LayoutShot {
   id: string;
   label: string;
@@ -17,15 +23,15 @@ export interface LayoutShot {
   alt: string;
   width: number;
   height: number;
-  box: LayoutBox;
+  boxes: readonly LayoutBox[];
   /** Phrase sous la capture. */
   caption: string;
 }
 
 /**
- * Deux dispositions (ou plus) du même écran de jeu : la bascule change la capture et le cadre qui
- * entoure le panneau déplacé glisse de son ancienne place à la nouvelle (transition CSS, coupée si
- * l'utilisateur réduit les animations).
+ * Plusieurs dispositions du même écran de jeu : la bascule change la capture et le cadre de chaque
+ * panneau glisse de son ancienne place à la nouvelle (transition CSS, coupée si l'utilisateur
+ * réduit les animations). L'étiquette passe sous le cadre quand il touche le haut de la capture.
  */
 @Component({
   selector: 'app-layout-compare',
@@ -52,14 +58,19 @@ export interface LayoutShot {
               loading="lazy"
             />
           }
-          <span
-            class="box"
-            aria-hidden="true"
-            [style.left.%]="current().box.x"
-            [style.top.%]="current().box.y"
-            [style.width.%]="current().box.width"
-            [style.height.%]="current().box.height"
-          ></span>
+          @for (box of boxes(); track box.id) {
+            <span
+              class="box"
+              aria-hidden="true"
+              [class.below]="box.y < 12"
+              [class.end]="box.x > 70"
+              [style.left.%]="box.x"
+              [style.top.%]="box.y"
+              [style.width.%]="box.width"
+              [style.height.%]="box.height"
+              ><span class="tag">{{ box.label }}</span></span
+            >
+          }
         </div>
       </div>
       <figcaption aria-live="polite">{{ current().caption }}</figcaption>
@@ -94,9 +105,10 @@ export interface LayoutShot {
     .box {
       position: absolute;
       border: 2px solid var(--hue);
+      background: color-mix(in srgb, var(--hue) 10%, transparent);
       box-shadow:
-        0 0 0 9999px rgba(7, 9, 13, 0.35),
-        0 0 16px var(--hue);
+        0 0 16px var(--hue),
+        inset 0 0 12px color-mix(in srgb, var(--hue) 35%, transparent);
       transition:
         left 0.6s cubic-bezier(0.65, 0, 0.35, 1),
         top 0.6s cubic-bezier(0.65, 0, 0.35, 1),
@@ -104,9 +116,37 @@ export interface LayoutShot {
         height 0.6s;
       pointer-events: none;
     }
+    .tag {
+      position: absolute;
+      left: -2px;
+      bottom: calc(100% + 4px);
+      padding: 2px 7px;
+      background: var(--hue);
+      color: var(--void);
+      font-family: var(--f-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .below .tag {
+      bottom: auto;
+      top: calc(100% + 4px);
+    }
+    .end .tag {
+      left: auto;
+      right: -2px;
+    }
     figcaption {
       font-size: 0.9rem;
       color: var(--muted);
+    }
+    @media (max-width: 560px) {
+      .tag {
+        font-size: 9px;
+        padding: 1px 4px;
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       .shot img,
@@ -123,4 +163,5 @@ export class LayoutCompareComponent {
   protected readonly current = computed(
     () => this.layouts().find((layout) => layout.id === this.selected()) ?? this.layouts()[0],
   );
+  protected readonly boxes = computed(() => this.current().boxes);
 }

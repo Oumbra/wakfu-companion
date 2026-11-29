@@ -20,6 +20,7 @@ export const LANDING_IMAGES = {
   gameTracker: 'assets/landing/jeu-suivi-4e588fcf.webp',
   gameRecap: 'assets/landing/jeu-recap-93ddd3cd.webp',
   gameLayout1280: 'assets/landing/jeu-disposition-1280-86ebdc70.webp',
+  gameLayoutRight1280: 'assets/landing/jeu-disposition-droite-1280-0b459b5f.webp',
   combatAllies: 'assets/landing/overlay-combat-allies-082546d2.webp',
   combatEnemies: 'assets/landing/overlay-combat-ennemis-fa5a71c7.webp',
   combatCollapsed: 'assets/landing/overlay-combat-reduit-7004eb53.webp',

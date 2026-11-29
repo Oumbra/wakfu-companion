@@ -74,9 +74,10 @@ button {
   object-fit: contain;
 }
 .pill button[aria-pressed='true'] {
-  background: rgba(0, 210, 255, 0.12);
-  border-color: var(--cyan);
+  --pill-hue: var(--hue, var(--cyan));
+  background: color-mix(in srgb, var(--pill-hue) 12%, transparent);
+  border-color: var(--pill-hue);
   box-shadow:
-    0 0 0 1px rgba(0, 210, 255, 0.4),
-    0 0 24px rgba(0, 210, 255, 0.18);
+    0 0 0 1px color-mix(in srgb, var(--pill-hue) 40%, transparent),
+    0 0 24px color-mix(in srgb, var(--pill-hue) 18%, transparent);
 }
