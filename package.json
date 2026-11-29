@@ -41,7 +41,7 @@
     "@angular/build": "^21.2.30",
     "@angular/cli": "^21.2.30",
     "@angular/compiler-cli": "^21.2.26",
-    "@cloudflare/workers-types": "^5.20261119.1",
+    "@cloudflare/workers-types": "^5.20261121.1",
     "@types/node": "^26.6.6",
     "concurrently": "^10.0.7",
     "drizzle-kit": "^0.31.11",
@@ -53,7 +53,7 @@
     "tsx": "^4.23.15",
     "typescript": "~5.9.2",
     "vitest": "^4.1.11",
-    "wrangler": "^4.165.0"
+    "wrangler": "^4.166.0"
   },
   "overrides": {
     "piscina": "^5.3.2"
