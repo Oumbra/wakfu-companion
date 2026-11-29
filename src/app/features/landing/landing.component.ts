@@ -131,8 +131,8 @@ const PANELS = {
     id: 'combat',
     n: 3,
     color: 'var(--cyan)',
-    label: 'Compteur de dégâts',
-    detail: 'Alliés ou ennemis, avec les sorts du joueur.',
+    label: 'Overlay de combat',
+    detail: 'Compteur de dégâts, alliés ou ennemis, et sorts du joueur.',
   },
 } as const;
 
@@ -146,8 +146,8 @@ const LAYOUTS: readonly LayoutShot[] = [
     height: 696,
     boxes: [
       { ...PANELS.recap, x: 0.2, y: 5.4, width: 8.4, height: 7.2 },
-      { ...PANELS.suivi, x: 43.8, y: 1.8, width: 15, height: 5.2 },
-      { ...PANELS.combat, x: 0, y: 34.2, width: 11, height: 29 },
+      { ...PANELS.suivi, x: 39.8, y: 0.8, width: 19.6, height: 7.3 },
+      { ...PANELS.combat, x: 0, y: 33.2, width: 11.6, height: 34.7 },
     ],
     caption: "À l'installation : chaque panneau à sa place de départ.",
   },
@@ -160,8 +160,8 @@ const LAYOUTS: readonly LayoutShot[] = [
     height: 696,
     boxes: [
       { ...PANELS.recap, x: 75.2, y: 92.6, width: 8.4, height: 7.2 },
-      { ...PANELS.suivi, x: 0, y: 7.8, width: 2.9, height: 31 },
-      { ...PANELS.combat, x: 88.6, y: 10.2, width: 11.4, height: 29.5 },
+      { ...PANELS.suivi, x: 0, y: 7, width: 3.6, height: 34.5 },
+      { ...PANELS.combat, x: 88.5, y: 9.6, width: 11.5, height: 34.7 },
     ],
     caption:
       'Les mêmes panneaux déplacés : suivi en colonne, combat à droite, récap près de la barre de sorts.',
@@ -211,7 +211,6 @@ const SETTINGS_TABS: readonly SettingsPairTab[] = [
   },
   {
     id: 'suivi',
-    color: 'var(--gold)',
     label: 'Suivi',
     text: 'Un groupe par activité, un compteur incrémental, en décompte ou vers un objectif. Les objets se cherchent par leur nom et rejoignent le bandeau.',
     resultLabel: 'En jeu',
@@ -226,7 +225,6 @@ const SETTINGS_TABS: readonly SettingsPairTab[] = [
       alt: 'Onglet Suivi des options : groupe « Dj Trool », compteur incrémental, cinq éléments suivis.',
       width: 759,
       height: 811,
-      highlight: { x: 3.5, y: 32.5, width: 91.5, height: 33.5 },
     },
   },
   {
@@ -245,7 +243,6 @@ const SETTINGS_TABS: readonly SettingsPairTab[] = [
       alt: 'Onglet Personnages des options : compte Principal sur le serveur Pandora, une vingtaine de personnages déclarés.',
       width: 761,
       height: 813,
-      highlight: { x: 3.5, y: 27, width: 92, height: 63 },
     },
   },
   {
@@ -257,7 +254,6 @@ const SETTINGS_TABS: readonly SettingsPairTab[] = [
       alt: 'Onglet Raccourcis des options : combinaisons Ctrl+Shift pour l’overlay, le suivi et le combat, avec recherche et réinitialisation.',
       width: 758,
       height: 812,
-      highlight: { x: 4.5, y: 39, width: 90.5, height: 52 },
     },
   },
 ];
