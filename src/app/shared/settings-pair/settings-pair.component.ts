@@ -15,16 +15,20 @@ export interface SettingsPairTab {
   label: string;
   /** Phrase affichée sous les onglets. */
   text: string;
-  /** Intitulé au-dessus du résultat (ex. « En jeu », « Dans l'historique »). */
-  resultLabel: string;
-  result: PairShot;
+  /**
+   * Ce que l'overlay affiche, et son intitulé (ex. « En jeu », « Dans l'historique »). Sans
+   * résultat (réglage sans effet visible, comme un raccourci), l'onglet des options est seul.
+   */
+  resultLabel?: string;
+  result?: PairShot;
   setting: PairShot;
 }
 
 /**
  * Comparaison « résultat ↔ réglage », onglet par onglet : à gauche ce que l'overlay affiche, à
  * droite l'onglet des options qui le règle. Les onglets sont des puces (`app-toggle-group`) ; sur
- * petit écran, les deux captures s'empilent.
+ * petit écran, les deux captures s'empilent. Un onglet sans résultat montre l'onglet des options
+ * seul, centré.
  */
 @Component({
   selector: 'app-settings-pair',
@@ -40,20 +44,22 @@ export interface SettingsPairTab {
       />
       <p class="text" aria-live="polite">{{ current().text }}</p>
     </div>
-    <div class="pair">
-      <figure class="result">
-        <figcaption>{{ current().resultLabel }}</figcaption>
-        <div class="shot-dark">
-          <img
-            [src]="current().result.src"
-            [alt]="current().result.alt"
-            [attr.width]="current().result.width"
-            [attr.height]="current().result.height"
-            loading="lazy"
-          />
-        </div>
-      </figure>
-      <span class="link" aria-hidden="true"></span>
+    <div class="pair" [class.solo]="!current().result">
+      @if (current().result; as result) {
+        <figure class="result">
+          <figcaption>{{ current().resultLabel }}</figcaption>
+          <div class="shot-dark">
+            <img
+              [src]="result.src"
+              [alt]="result.alt"
+              [attr.width]="result.width"
+              [attr.height]="result.height"
+              loading="lazy"
+            />
+          </div>
+        </figure>
+        <span class="link" aria-hidden="true"></span>
+      }
       <figure class="setting">
         <figcaption>Dans les options</figcaption>
         <img
@@ -83,6 +89,9 @@ export interface SettingsPairTab {
       grid-template-columns: minmax(0, 0.8fr) 56px minmax(0, 1fr);
       align-items: center;
       gap: 0;
+    }
+    .pair.solo {
+      grid-template-columns: minmax(0, 1fr);
     }
     figure {
       margin: 0;

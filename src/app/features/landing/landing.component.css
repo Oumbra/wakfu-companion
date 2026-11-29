@@ -304,8 +304,8 @@
 /* Alliés, ennemis, puis le panneau réduit : colonnes au prorata des largeurs (420, 420, 104),
    les trois captures ont ainsi la même hauteur à l'écran. */
 .stage.trio {
-  grid-template-columns: minmax(0, 420fr) minmax(0, 420fr) minmax(0, 104fr);
-  max-width: 680px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 760px;
 }
 .stage .shot-dark {
   padding: 0;

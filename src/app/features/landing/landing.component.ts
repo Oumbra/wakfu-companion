@@ -129,7 +129,7 @@ const LAYOUTS: readonly LayoutShot[] = [
     alt: "Wakfu avec l'overlay : le récap de session est déplacé en bas à droite, à côté de la barre de sorts.",
     width: 1280,
     height: 696,
-    box: { x: 74.5, y: 92.4, width: 9.2, height: 7.6 },
+    box: { x: 74.5, y: 92.3, width: 8.6, height: 7.6 },
     caption: 'Le même récap glissé en bas à droite, à côté de la barre de sorts.',
   },
 ];
@@ -142,15 +142,15 @@ const SETTINGS_TABS: readonly SettingsPairTab[] = [
     resultLabel: 'En jeu',
     result: {
       src: IMG.combatAllies,
-      alt: 'Panneau de combat en jeu : Oumbra, Sagitta Lucis et Magister Thesaurorum, 45 466 dégâts au total.',
+      alt: 'Panneau de combat en jeu : Oumbra, Sagitta Lucis et Magister Thesaurorum, 56 908 dégâts au total.',
       width: 420,
       height: 524,
     },
     setting: {
       src: IMG.optionsSettings,
       alt: 'Onglet Paramètres des options : sections Recap, Combat et Suivi, cases à cocher et curseurs de volume.',
-      width: 762,
-      height: 812,
+      width: 760,
+      height: 813,
     },
   },
   {
@@ -167,8 +167,8 @@ const SETTINGS_TABS: readonly SettingsPairTab[] = [
     setting: {
       src: IMG.optionsSettings,
       alt: 'Onglet Paramètres des options : section Recap, avec la durée, les combats, les challenges et la reprise après une pause.',
-      width: 762,
-      height: 812,
+      width: 760,
+      height: 813,
     },
   },
   {
@@ -185,8 +185,8 @@ const SETTINGS_TABS: readonly SettingsPairTab[] = [
     setting: {
       src: IMG.optionsTracking,
       alt: 'Onglet Suivi des options : groupe « Dj Trool », compteur incrémental, cinq éléments suivis.',
-      width: 762,
-      height: 812,
+      width: 759,
+      height: 811,
     },
   },
   {
@@ -203,7 +203,18 @@ const SETTINGS_TABS: readonly SettingsPairTab[] = [
     setting: {
       src: IMG.optionsCharacters,
       alt: 'Onglet Personnages des options : compte Principal sur le serveur Pandora, une vingtaine de personnages déclarés.',
-      width: 762,
+      width: 761,
+      height: 813,
+    },
+  },
+  {
+    id: 'raccourcis',
+    label: 'Raccourcis',
+    text: "Mode interactif, historique, ajout au suivi, bascule Alliés / Ennemis : chaque action a sa combinaison, modifiable d'un clic. Les raccourcis marchent même quand le jeu a le focus.",
+    setting: {
+      src: IMG.optionsShortcuts,
+      alt: 'Onglet Raccourcis des options : combinaisons Ctrl+Shift pour l’overlay, le suivi et le combat, avec recherche et réinitialisation.',
+      width: 758,
       height: 812,
     },
   },
