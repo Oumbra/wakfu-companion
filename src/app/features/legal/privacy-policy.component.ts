@@ -147,6 +147,12 @@ import { LegalLayoutComponent } from '../../shared/legal-layout/legal-layout.com
         jeton oublié.
       </p>
       <p>
+        Si une version antérieure de l'overlay vous avait laissé connecté, son jeton, conservé dans
+        le trousseau du système, sert une dernière fois au lancement suivant : l'overlay termine la
+        récupération en arrière-plan, puis supprime la session et efface le jeton. En cas d'échec
+        (pas de réseau, par exemple), il réessaie au lancement suivant.
+      </p>
+      <p>
         Pour vous aider à repérer une demande qui ne viendrait pas de vous, nos serveurs conservent,
         le temps d'une demande d'appairage, le pays déduit par Cloudflare (jamais l'adresse IP) et
         le navigateur/système, tronqué, de l'appareil qui l'a émise : ils sont affichés sur la page
