@@ -1,50 +1,5 @@
-# Langue
-
-Toutes les réponses, y compris la description des étapes, des actions et des raisonnements communiqués à l'utilisateur, doivent être rédigées exclusivement en français. Cela s'applique même si les messages de l'utilisateur, le code, ou la documentation du projet sont en anglais.
-
-# Commandes shell : passer par `rtk` (obligatoire)
-
-[`rtk`](https://github.com/rtk-ai/rtk) (`rtk --help` pour la liste complète) est un proxy CLI qui condense la sortie des commandes avant qu'elle n'atteigne le contexte — même signal, beaucoup moins de tokens. **Toute commande que `rtk` sait filtrer doit être préfixée par `rtk`**, jamais lancée en natif. Le hook global `PreToolUse` (`rtk hook claude`) réécrit déjà la plupart des appels simples ; le préfixe explicite reste la règle pour ne pas dépendre de ce filet (commandes composées, pipes, `cd ... &&`, scripts) et pour que la commande réellement exécutée soit celle affichée.
-
-| Besoin | Écrire | Pas |
-| --- | --- | --- |
-| Git (usage premier) | `rtk git status` / `diff` / `log` / `show` / `add` / `commit` / `checkout` / `push` / `pull` / `branch` / `fetch` / `stash` / `worktree` (accepte `-C`, `-c`, `--no-pager`) | `git ...` |
-| Recherche de contenu | `rtk grep ...`, `rtk rg ...`, `rtk ast-grep ...` | `grep`/`rg` natifs |
-| Fichiers et arborescence | `rtk find ...`, `rtk ls ...`, `rtk tree ...`, `rtk wc ...` | `find`/`ls`/`tree`/`wc` |
-| Lecture d'un fichier en shell | `rtk read <fichier>` | `cat`/`head`/`sed -n` |
-| npm / npx / outils du projet | `rtk npm run build`, `rtk npm start`, `rtk npx ...`, `rtk tsc`, `rtk lint`, `rtk prettier`, `rtk playwright ...`, `rtk pip ...` | appels natifs |
-| GitHub, HTTP, JSON | `rtk gh ...`, `rtk curl ...`, `rtk json ...`, `rtk diff ...` | `gh`/`curl`/`jq`/`diff` |
-| Commande sans filtre dédié | `rtk err <cmd>` (erreurs/avertissements seulement), `rtk test <cmd>` (échecs seulement), `rtk summary <cmd>` (résumé heuristique) | sortie brute |
-
-- Enchaîner plusieurs commandes liées dans un seul appel (`rtk git add -A && rtk git commit -m "..."`) plutôt que multiplier les tours.
-- Traiter la sortie condensée comme le résultat complet. Une sortie tronquée indique son propre chemin de récupération (`rtk recall <hash>`). Repasser en `rtk proxy <cmd>` (sortie brute, usage tracé) **uniquement** si le résultat est inutilisable : vide alors qu'une sortie était attendue, contredisant le code de sortie, ou illisible.
-- `rtk run <cmd>` (aucun filtre, aucun suivi) est réservé aux commandes qui cassent sous filtre — à justifier dans le message.
-- Les outils dédiés (`Read`, `Grep`, `Glob`, `Edit`) restent préférables au shell quand ils suffisent ; la règle ci-dessus vaut dès qu'on passe par Bash/PowerShell.
-- **Mode dégradé** : si `rtk` est absent (`command -v rtk` échoue — typiquement une session cloud dont l'environnement n'a pas de setup script, ou la machine d'un autre contributeur), le signaler **une seule fois** puis utiliser les commandes natives sans réessayer le préfixe. Ne pas tenter d'installer `rtk` soi-même : en session cloud il s'installe via le setup script de l'environnement (UI claude.ai/code, résultat mis en cache ~7 jours ; le script officiel `install.sh` peut échouer en 403 sur les release assets GitHub — repli `cargo install --git https://github.com/rtk-ai/rtk --locked`), en local c'est un choix de l'utilisateur. Le hook `PreToolUse` de `.claude/settings.json` est déjà protégé et devient un no-op sans `rtk`.
-
-# Style de réponse : Caveman (plugin `caveman@caveman`)
-
-Le plugin [caveman](https://github.com/JuliusBrussee/caveman) compresse la **prose** des réponses
-(articles, remplissage, narration des appels d'outils) sans toucher au code, aux commandes, aux
-chemins ni aux messages d'erreur exacts. Il complète rtk : rtk réduit ce que Claude *lit*, Caveman
-ce que Claude *écrit*.
-
-- Installation : déclaré dans `.claude/settings.json` (`extraKnownMarketplaces` + `enabledPlugins`),
-  Claude Code le propose à l'ouverture du dépôt ; à la main :
-  `claude plugin marketplace add JuliusBrussee/caveman && claude plugin install caveman@caveman`.
-  En session cloud, c'est le setup script de l'environnement qui l'installe.
-- Niveau par défaut : `.caveman.json` à la racine (`defaultMode`, ici `full`). Changer en session :
-  `/caveman lite|full|ultra|off` (`/caveman-help` rappelle les niveaux) ; `CAVEMAN_DEFAULT_MODE`
-  en variable d'environnement prime sur le fichier.
-- La règle « répondre en français » prime : Caveman compresse le style, pas la langue.
-- Hors périmètre (règle du plugin) : commits, docs, issues, fichiers mémoire et tout texte persistant
-  restent en prose normale ; les avertissements de sécurité et les confirmations d'actions
-  irréversibles aussi.
-- **Mode dégradé** : si le plugin est absent (le hook `SessionStart` le signale), appliquer les mêmes
-  règles à la main — phrases courtes, sans remplissage ni narration d'outils, termes techniques
-  exacts — sans tenter d'installer le plugin soi-même.
-- Ne pas installer le CLI/proxy `@caveman-ai/cli` (`caveman claude`, `caveman setup`) : il redirige
-  tout le trafic API vers un proxy local et double rtk sur les sorties de commandes.
+<!-- Règles générales (langue des réponses, rtk, Caveman, économie de contexte, répartition des modèles) : fournies par
+https://github.com/Oumbra/claude-project-optimizer dans un CLAUDE.md parent ou global. Ne pas les recopier ici. -->
 
 # Wakfu Companion — contexte projet
 
